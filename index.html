@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StrategicMarkPrep - Pembelajaran Mandiri Pemasaran Strategik</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Vue.js 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f4f6fa',
+              100: '#e8ecf4',
+              200: '#cbd6e6',
+              500: '#3b669e',
+              600: '#2c5282',
+              800: '#1e3a60',
+              900: '#0f1d30',
+              950: '#08101c',
+            },
+            emas: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    
+    .fade-enter-active, .fade-leave-active {
+      transition: opacity 0.2s ease;
+    }
+    .fade-enter-from, .fade-leave-to {
+      opacity: 0;
+    }
+    [v-cloak] { display: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+
+<div id="app" class="flex flex-col min-h-screen" v-cloak>
+  
+  <!-- Header / Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" @click="changeView('dashboard')">
+          <div class="bg-navy-800 text-white p-2 rounded-xl shadow-md flex items-center justify-center w-10 h-10">
+            <i class="fa-solid fa-bullseye text-lg text-emas-400"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg text-slate-900 tracking-tight flex items-center">
+              Strategic<span class="text-navy-800">Mark</span>
+              <span class="ml-2 px-1.5 py-0.5 text-[10px] tracking-wide uppercase bg-emas-500 text-white rounded font-bold">EKMA</span>
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">Pemasaran Strategik EKMA4475</p>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex space-x-1">
+          <button 
+            @click="changeView('dashboard')"
+            :class="[currentView === 'dashboard' ? 'bg-slate-100 text-navy-950 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-grip mr-1.5 text-slate-500"></i> Dashboard
+          </button>
+          <button 
+            @click="changeView('summary')"
+            :class="[currentView === 'summary' ? 'bg-slate-100 text-navy-950 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-graduation-cap mr-1.5 text-slate-500"></i> Rangkuman Modul 1-9
+          </button>
+          <button 
+            @click="startQuizDirect(1)"
+            :class="[currentView === 'quiz' && activeVersion === 1 ? 'bg-navy-50 text-navy-950 font-semibold border-b-2 border-navy-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-list-check mr-1.5 text-slate-500"></i> Paket Soal V1
+          </button>
+          <button 
+            @click="startQuizDirect(2)"
+            :class="[currentView === 'quiz' && activeVersion === 2 ? 'bg-navy-50 text-navy-950 font-semibold border-b-2 border-navy-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900']"
+            class="px-4 py-2 rounded-xl text-sm transition duration-150 ease-in-out">
+            <i class="fa-solid fa-list-check mr-1.5 text-slate-500"></i> Paket Soal V2
+          </button>
+        </nav>
+
+        <div class="flex items-center space-x-3">
+          <div class="hidden sm:flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+            Siap Ujian: {{ readinessScore }}%
+          </div>
+          <button @click="resetProgress" class="text-slate-400 hover:text-red-500 p-2 rounded-full hover:bg-slate-100 transition" title="Reset Semua Progres">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-lg flex justify-around py-2">
+    <button @click="changeView('dashboard')" :class="[currentView === 'dashboard' ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-grip text-lg mb-1"></i> Dashboard
+    </button>
+    <button @click="changeView('summary')" :class="[currentView === 'summary' ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-graduation-cap text-lg mb-1"></i> Rangkuman
+    </button>
+    <button @click="startQuizDirect(1)" :class="[currentView === 'quiz' && activeVersion === 1 ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-1 text-lg mb-1"></i> Soal V1
+    </button>
+    <button @click="startQuizDirect(2)" :class="[currentView === 'quiz' && activeVersion === 2 ? 'text-navy-800 font-bold' : 'text-slate-400']" class="flex flex-col items-center py-1 text-[10px] font-medium flex-1">
+      <i class="fa-solid fa-2 text-lg mb-1"></i> Soal V2
+    </button>
+  </nav>
+
+  <!-- Konten Utama Aplikasi -->
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 mb-16 md:mb-6">
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section v-if="currentView === 'dashboard'" class="space-y-6 animate-fade-in">
+      
+      <div class="relative bg-gradient-to-r from-navy-950 via-navy-800 to-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl overflow-hidden text-white">
+        <div class="absolute -right-10 -bottom-10 opacity-10 text-[180px] pointer-events-none">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div class="relative max-w-2xl z-10 space-y-4">
+          <span class="px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-emas-500 text-slate-950 rounded-full shadow-sm inline-block">
+            Edisi Persiapan Ujian Akhir Semester (UAS)
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Penguasaan Strategi & Nilai Pelanggan Unggul</h2>
+          <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+            Selamat datang di platform belajar interaktif Pemasaran Strategik! Pelajari STP (Segmentasi, Targeting, Positioning), daur hidup produk (PLC), captive-product pricing, push/pull promotion, disintermediasi ekonomi baru, hingga audit pemasaran holistik.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button @click="changeView('summary')" class="bg-white text-slate-900 hover:bg-slate-100 px-5 py-2.5 rounded-xl font-bold text-sm shadow transition duration-150 flex items-center">
+              <i class="fa-solid fa-book-open mr-2 text-navy-800"></i> Buka Rangkuman Materi
+            </button>
+            <button @click="openQuizSelectionModal()" class="bg-emas-500 hover:bg-emas-600 text-slate-950 px-5 py-2.5 rounded-xl font-bold text-sm shadow transition duration-150 flex items-center">
+              <i class="fa-solid fa-circle-play mr-2"></i> Mulai Latihan Soal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Kesiapan Ujian -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-emas-600 flex-shrink-0">
+            <i class="fa-solid fa-gauge-high text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Kesiapan Ujian</p>
+            <p class="text-2xl font-black text-slate-900">{{ readinessScore }}%</p>
+          </div>
+        </div>
+
+        <!-- Latihan Selesai -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
+            <i class="fa-solid fa-clipboard-check text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Latihan Selesai</p>
+            <p class="text-2xl font-black text-slate-900">{{ totalAnsweredQuestions }} / 100</p>
+          </div>
+        </div>
+
+        <!-- Soal Ditandai -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-500 flex-shrink-0">
+            <i class="fa-solid fa-bookmark text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Soal Ditandai (Flagged)</p>
+            <p class="text-2xl font-black text-slate-900">{{ totalFlaggedQuestions }} Soal</p>
+          </div>
+        </div>
+
+        <!-- Rata-rata Akurasi -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 flex-shrink-0">
+            <i class="fa-solid fa-award text-xl"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Rata-rata Akurasi</p>
+            <p class="text-2xl font-black text-slate-900">{{ overallAccuracy }}%</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-2 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-layer-group mr-2 text-navy-800"></i> Paket Latihan Ujian Terstruktur
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Paket V1 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 text-[10px] font-bold bg-navy-50 text-navy-800 rounded-md">VERSI 1</span>
+                  <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> 50 Soal</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-base leading-snug">Dasar Strategi, Segmentasi & Produk</h4>
+                <p class="text-xs text-slate-500">Uji diri Anda pada matriks BCG, TOWS, penentuan potensi pasar, penentuan segmentasi actionable, dan daur hidup produk (PLC).</p>
+                
+                <!-- Progress bar V1 -->
+                <div class="pt-2">
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                    <span>Progres Pengerjaan</span>
+                    <span>{{ Math.round((stats.v1.answered / 50) * 100) }}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-1.5">
+                    <div class="bg-navy-800 h-1.5 rounded-full" :style="{ width: ((stats.v1.answered / 50) * 100) + '%' }"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-5 border-t border-slate-100 mt-4 flex items-center justify-between">
+                <div class="text-xs">
+                  <p class="text-slate-400">Skor Tertinggi</p>
+                  <p class="font-bold text-slate-700">{{ stats.v1.bestScore ? stats.v1.bestScore + '/50' : '-' }}</p>
+                </div>
+                <button @click="startQuizDirect(1)" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+                  Mulai Latihan
+                </button>
+              </div>
+            </div>
+
+            <!-- Paket V2 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 text-[10px] font-bold bg-amber-50 text-emas-700 rounded-md">VERSI 2</span>
+                  <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> 50 Soal</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-base leading-snug">Harga, Distribusi, Promosi & Organisasi</h4>
+                <p class="text-xs text-slate-500">Mencakup perhitungan elastisitas tiket, break-even point (BEP), strategi VMS, disintermediasi, dan audit pemasaran.</p>
+                
+                <!-- Progress bar V2 -->
+                <div class="pt-2">
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                    <span>Progres Pengerjaan</span>
+                    <span>{{ Math.round((stats.v2.answered / 50) * 100) }}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-1.5">
+                    <div class="bg-emas-500 h-1.5 rounded-full" :style="{ width: ((stats.v2.answered / 50) * 100) + '%' }"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-5 border-t border-slate-100 mt-4 flex items-center justify-between">
+                <div class="text-xs">
+                  <p class="text-slate-400">Skor Tertinggi</p>
+                  <p class="font-bold text-slate-700">{{ stats.v2.bestScore ? stats.v2.bestScore + '/50' : '-' }}</p>
+                </div>
+                <button @click="startQuizDirect(2)" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+                  Mulai Latihan
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Modul Rangkuman Mini-Feature Card -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div class="space-y-1">
+                <h4 class="font-bold text-slate-900 text-base">Modul Rangkuman Terstruktur (Modul 1 s.d 9)</h4>
+                <p class="text-xs text-slate-500">Pelajari detail model BCG, evolusi pemasaran massal, inseparability jasa, captive product pricing, dan Shared Goals.</p>
+              </div>
+              <button @click="changeView('summary')" class="bg-navy-50 hover:bg-navy-100 text-navy-800 px-4 py-2 rounded-xl text-xs font-bold transition self-stretch sm:self-auto text-center">
+                Buka Modul Pembelajaran
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="space-y-6">
+          
+          <!-- Study Goal Tracker -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-base flex items-center">
+              <i class="fa-solid fa-list-check mr-2 text-navy-600"></i> Target Belajar Hari Ini
+            </h3>
+            <div class="space-y-3">
+              <label v-for="(task, index) in studyGoals" :key="index" class="flex items-start space-x-3 cursor-pointer">
+                <input type="checkbox" v-model="task.completed" class="mt-1 h-4.5 w-4.5 rounded text-navy-800 focus:ring-navy-500 border-slate-300">
+                <span class="text-xs" :class="[task.completed ? 'line-through text-slate-400' : 'text-slate-600 font-medium']">
+                  {{ task.title }}
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tips Ujian -->
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-3">
+            <h4 class="font-bold text-amber-900 text-sm flex items-center">
+              <i class="fa-solid fa-lightbulb mr-2 text-emas-500"></i> Tips Ujian Pemasaran Strategik
+            </h4>
+            <ul class="text-xs text-amber-800 space-y-2 leading-relaxed list-disc list-inside">
+              <li>Pahami konsep <b>Just Noticeable Difference</b> (Weber's Law) yang menyatakan batasan reaksi konsumen terhadap perubahan produk/harga.</li>
+              <li>Ingat kriteria segmen yang efektif: <i>Diferensiasi, Measurable, Accessible, Substantial</i>, dan <i>Actionable</i>.</li>
+              <li>Bedakan <b>Push Strategy</b> (promosi fokus ke perantara grosir/retail) dengan <b>Pull Strategy</b> (promosi langsung ke konsumen akhir).</li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- VIEW 2: SUMMARY / RANGKUMAN MATERI -->
+    <section v-if="currentView === 'summary'" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm space-y-6 animate-fade-in">
+      
+      <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200 gap-4">
+        <div>
+          <span class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-navy-50 text-navy-800 rounded-md">MODUL AJAR</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Rangkuman Ringkas Modul 1 - 9</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Gunakan tab di bawah atau fitur pencarian untuk menemukan konsep pemasaran strategik secara instan.</p>
+        </div>
+
+        <!-- Real-Time Search Box -->
+        <div class="relative max-w-sm w-full">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </span>
+          <input 
+            type="text" 
+            v-model="searchTerm" 
+            placeholder="Cari konsep (ex: BCG, TOWS, Inseparability)..." 
+            class="pl-9 pr-4 py-2 w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 hover:bg-white focus:bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none transition"
+          />
+        </div>
+      </div>
+
+      <div class="flex overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 space-x-2 border-b border-slate-100">
+        <button 
+          v-for="mod in modules" 
+          :key="mod.id" 
+          @click="activeModule = mod.id"
+          :class="[activeModule === mod.id ? 'bg-navy-800 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium']"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition duration-150">
+          {{ mod.title }}
+        </button>
+      </div>
+
+      <div class="space-y-6 max-w-none">
+        
+        <!-- Search results mode -->
+        <div v-if="searchTerm" class="bg-amber-50 rounded-xl p-4 border border-amber-200 text-xs sm:text-sm text-amber-800">
+          <i class="fa-solid fa-circle-info mr-2"></i> Mode Pencarian Aktif: Menampilkan bagian rangkuman yang mengandung kata "<b>{{ searchTerm }}</b>".
+        </div>
+
+        <div v-for="mod in filteredModules" :key="mod.id" v-show="searchTerm || activeModule === mod.id" class="space-y-4">
+          <div class="flex items-center space-x-2 text-navy-800 font-extrabold text-sm sm:text-base border-l-4 border-navy-800 pl-3">
+            <span>{{ mod.title }}: {{ mod.subtitle }}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div v-for="sub in mod.topics" :key="sub.title" class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/60 hover:bg-slate-100/40 transition">
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-navy-800 mr-2 flex-shrink-0"></span>
+                {{ sub.title }}
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" v-html="highlightText(sub.desc)"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State Boundary -->
+        <div v-if="filteredModules.length === 0" class="text-center py-10 space-y-3">
+          <i class="fa-regular fa-folder-open text-slate-300 text-5xl"></i>
+          <p class="text-slate-500 text-sm">Tidak ada bagian rangkuman yang cocok dengan pencarian Anda.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- VIEW 3: QUIZ INTERACTION -->
+    <section v-if="currentView === 'quiz'" class="animate-fade-in grid grid-cols-1 lg:grid-cols-4 gap-6">
+      
+      <div class="lg:col-span-1 space-y-4">
+        
+        <!-- Timer dan Info Box -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-navy-50 text-navy-800 rounded">
+              VERSI {{ activeVersion }}
+            </span>
+            <span class="text-xs text-slate-500 font-semibold uppercase">
+              {{ quizMode === 'practice' ? 'Mode Latihan' : 'Mode Ujian' }}
+            </span>
+          </div>
+
+          <!-- Progress Numbers -->
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-xs text-slate-500 font-bold">Progres Pengerjaan</span>
+            <span class="text-sm font-black text-slate-900">{{ answeredCount }} / 50</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="bg-navy-800 h-2 rounded-full transition-all duration-300" :style="{ width: (answeredCount / 50 * 100) + '%' }"></div>
+          </div>
+
+          <!-- Timer Element (Hanya untuk Mode Ujian) -->
+          <div v-if="quizMode === 'exam'" class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> Sisa Waktu:</span>
+            <span class="text-sm font-mono font-bold text-red-600" :class="{ 'animate-pulse': timerSeconds < 120 }">
+              {{ formatTime(timerSeconds) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
+            <span>Navigasi Soal</span>
+            <span class="text-[10px] font-medium text-slate-400">Klik untuk melompat</span>
+          </h4>
+          <div class="grid grid-cols-5 gap-1.5 max-h-56 overflow-y-auto pr-1">
+            <button 
+              v-for="(q, idx) in questions" 
+              :key="idx" 
+              @click="jumpToQuestion(idx)"
+              :class="getQuestionPaletteClass(idx)"
+              class="h-8 rounded-lg text-xs font-semibold border transition flex items-center justify-center relative">
+              {{ idx + 1 }}
+              <!-- Dot kuning penanda Flagged -->
+              <span v-if="flaggedQuestions[activeVersion].includes(idx)" class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-y-1.5 gap-x-2 text-[10px] font-medium text-slate-500">
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-slate-100 border border-slate-200 mr-1.5"></span> Kosong</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-blue-100 border border-blue-200 mr-1.5"></span> Dijawab</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-yellow-50 border border-yellow-200 mr-1.5"></span> Ditandai</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-navy-100 border border-navy-200 mr-1.5"></span> Aktif</div>
+          </div>
+        </div>
+
+        <!-- Tombol Kirim / Selesai Sesi -->
+        <button @click="submitQuiz" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center justify-center">
+          <i class="fa-solid fa-check-double mr-2"></i> Selesai & Kirim
+        </button>
+        <button @click="exitQuiz" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center border border-slate-200/80">
+          <i class="fa-solid fa-arrow-left-long mr-2"></i> Batalkan Sesi
+        </button>
+
+      </div>
+
+      <div class="lg:col-span-3 space-y-4">
+        
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6 relative overflow-hidden">
+          
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Pertanyaan Ke-{{ activeIndex + 1 }} dari 50</span>
+            <button 
+              @click="toggleFlag(activeIndex)"
+              :class="[flaggedQuestions[activeVersion].includes(activeIndex) ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-slate-400 bg-slate-50 border-slate-200']"
+              class="flex items-center space-x-1 px-3 py-1.5 rounded-xl border text-xs font-bold transition">
+              <i class="fa-solid fa-bookmark"></i>
+              <span>{{ flaggedQuestions[activeVersion].includes(activeIndex) ? 'Ditandai' : 'Tandai Soal' }}</span>
+            </button>
+          </div>
+
+          <!-- Teks Soal -->
+          <div class="space-y-2">
+            <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+              {{ currentQuestion.q }}
+            </p>
+          </div>
+
+          <!-- Pilihan Jawaban A, B, C, D -->
+          <div class="space-y-3">
+            <button 
+              v-for="(opt, idx) in ['a', 'b', 'c', 'd']" 
+              :key="idx" 
+              @click="selectOption(idx)"
+              :disabled="quizMode === 'practice' && isCurrentQuestionAnswered()"
+              :class="getOptionButtonClass(idx)"
+              class="w-full p-4 rounded-2xl border-2 text-left text-xs sm:text-sm font-medium transition duration-150 flex items-start gap-3 select-none">
+              
+              <span class="w-6 h-6 rounded-lg font-bold flex items-center justify-center uppercase text-xs flex-shrink-0" :class="getOptionBulletClass(idx)">
+                {{ opt }}
+              </span>
+              
+              <span class="flex-grow pt-0.5 leading-snug">{{ getOptionText(idx) }}</span>
+
+              <span v-if="quizMode === 'practice' && isCurrentQuestionAnswered()" class="flex-shrink-0 pt-0.5">
+                <i v-if="idx === currentQuestion.ans" class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                <i v-else-if="userAnswers[activeVersion][activeIndex] === idx" class="fa-solid fa-circle-xmark text-red-500 text-lg"></i>
+              </span>
+            </button>
+          </div>
+
+          <div v-if="quizMode === 'practice' && isCurrentQuestionAnswered()" class="bg-slate-50 border-2 border-slate-200/80 rounded-2xl p-5 mt-6 space-y-3 animate-fade-in">
+            <div class="flex items-center space-x-2">
+              <span v-if="userAnswers[activeVersion][activeIndex] === currentQuestion.ans" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                Jawaban Benar!
+              </span>
+              <span v-else class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded">
+                Jawaban Kurang Tepat
+              </span>
+              <span class="text-xs text-slate-500 font-bold">Kunci: <span class="uppercase font-extrabold text-emerald-700">{{ ['a','b','c','d'][currentQuestion.ans] }}</span></span>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p class="font-semibold text-slate-900 mb-1">Penjelasan:</p>
+              {{ currentQuestion.exp }}
+            </div>
+          </div>
+
+          <!-- Navigasi Bawah Kembali / Lanjut -->
+          <div class="pt-5 border-t border-slate-100 flex items-center justify-between">
+            <button 
+              @click="prevQuestion" 
+              :disabled="activeIndex === 0"
+              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl text-xs sm:text-sm font-semibold transition flex items-center">
+              <i class="fa-solid fa-chevron-left mr-1.5"></i> Kembali
+            </button>
+            <button 
+              v-if="activeIndex < 49"
+              @click="nextQuestion" 
+              class="px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center">
+              Lanjut <i class="fa-solid fa-chevron-right ml-1.5"></i>
+            </button>
+            <button 
+              v-else
+              @click="submitQuiz" 
+              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center">
+              Kumpulkan <i class="fa-solid fa-check-double ml-1.5"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- VIEW 4: SCORE / RECAP REPORT -->
+    <section v-if="currentView === 'score'" class="max-w-4xl mx-auto space-y-6 animate-fade-in">
+      
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
+        
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-4 text-center md:text-left">
+            <span class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-navy-50 text-navy-800 rounded-md">Laporan Sesi Belajar</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Hasil Sesi Latihan Paket Versi {{ activeVersion }}</h2>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md">Data Anda terekam dalam statistik. Di bawah ini Anda dapat meninjau lembar jawaban lengkap serta membaca kembali pembahasannya untuk memperdalam konsep.</p>
+            
+            <div class="flex flex-wrap justify-center md:justify-start gap-4 text-xs font-bold">
+              <div class="bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl flex items-center">
+                <i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i> {{ correctCountRecap }} Benar
+              </div>
+              <div class="bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl flex items-center">
+                <i class="fa-solid fa-circle-xmark text-red-500 mr-2"></i> {{ 50 - correctCountRecap }} Salah / Kosong
+              </div>
+            </div>
+          </div>
+
+          <!-- Circular Score Graph -->
+          <div class="relative w-36 h-36 flex items-center justify-center">
+            <svg class="absolute transform -rotate-90 w-full h-full" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" stroke="#f1f5f9" stroke-width="8" fill="transparent"/>
+              <circle cx="50" cy="50" r="40" stroke="#1e3a60" stroke-width="8" fill="transparent" 
+                :stroke-dasharray="251.2" 
+                :stroke-dashoffset="251.2 - (251.2 * (correctCountRecap * 2) / 100)"/>
+            </svg>
+            <div class="text-center z-10 space-y-0.5">
+              <span class="text-3xl font-black text-slate-900">{{ correctCountRecap * 2 }}</span>
+              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Skor Akhir</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-slate-100 mt-8 flex flex-col sm:flex-row gap-3 justify-between items-center">
+          <button @click="changeView('dashboard')" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm shadow transition">
+            Kembali ke Dashboard
+          </button>
+          <button @click="restartQuiz" class="w-full sm:w-auto bg-navy-800 hover:bg-navy-900 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm shadow transition">
+            Ulangi Sesi Soal Ini
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Lembar Pembahasan Kunci Jawaban Lengkap -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3 flex items-center justify-between">
+          <span>Tinjauan Lembar Evaluasi & Pembahasan</span>
+          <span class="text-xs font-semibold text-slate-500">Klik baris pembuka untuk ulasan detail</span>
+        </h3>
+
+        <div class="space-y-4 divide-y divide-slate-100">
+          <div v-for="(q, idx) in questions" :key="idx" class="pt-4 first:pt-0 space-y-2">
+            <div class="flex items-start gap-3">
+              
+              <!-- Status Indicator Badge -->
+              <span :class="[userAnswers[activeVersion][idx] === q.ans ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200']"
+                class="w-8 h-8 rounded-lg font-bold border flex items-center justify-center flex-shrink-0 text-xs">
+                {{ idx + 1 }}
+              </span>
+              <div class="flex-grow flex flex-col justify-start">
+                <p class="text-xs sm:text-sm font-bold text-slate-900">{{ q.q }}</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-xs">
+                  <p class="text-slate-600">
+                    <i class="fa-solid fa-user mr-1.5 text-slate-400"></i> Jawaban Anda: 
+                    <span class="font-semibold uppercase" :class="[userAnswers[activeVersion][idx] === q.ans ? 'text-emerald-700 font-bold' : 'text-red-600 font-bold']">
+                      {{ userAnswers[activeVersion][idx] !== null ? ['a','b','c','d'][userAnswers[activeVersion][idx]] + '. ' + q.options[userAnswers[activeVersion][idx]] : '(Tidak dijawab)' }}
+                    </span>
+                  </p>
+                  <p class="text-slate-600">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-emerald-500"></i> Kunci Jawaban: 
+                    <span class="font-semibold uppercase text-emerald-700 font-bold">
+                      {{ ['a','b','c','d'][q.ans] }}. {{ q.options[q.ans] }}
+                    </span>
+                  </p>
+                </div>
+
+                <!-- Accordion Detail Pembahasan -->
+                <details class="group mt-3 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                  <summary class="list-none flex items-center justify-between p-3 cursor-pointer text-xs font-bold text-slate-700 group-open:bg-slate-100 select-none">
+                    <span>Lihat Penjelasan Pembahasan</span>
+                    <i class="fa-solid fa-angle-down group-open:rotate-180 transition-transform"></i>
+                  </summary>
+                  <div class="p-3 text-xs text-slate-600 leading-relaxed border-t border-slate-200">
+                    {{ q.exp }}
+                  </div>
+                </details>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <div v-if="showQuizModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      
+      <!-- Backdrop overlay -->
+      <div @click="showQuizModal = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+      <!-- Center container alignment -->
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+      <!-- Modal Card Body -->
+      <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-200 animate-fade-in">
+        <div class="bg-white p-6 sm:p-8 space-y-6">
+          
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-black text-slate-900" id="modal-title">Konfigurasi Sesi Belajar</h3>
+            <button @click="showQuizModal = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <!-- Pilih Paket Soal -->
+          <div class="space-y-2.5">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pilih Kumpulan Soal</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button 
+                @click="tempVersion = 1"
+                :class="[tempVersion === 1 ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <span class="font-extrabold text-base">VERSI 1</span>
+                <span class="text-[10px] font-medium opacity-80">Modul 1 s.d 5 (50 Soal)</span>
+              </button>
+              <button 
+                @click="tempVersion = 2"
+                :class="[tempVersion === 2 ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <span class="font-extrabold text-base">VERSI 2</span>
+                <span class="text-[10px] font-medium opacity-80">Modul 5 s.d 9 (50 Soal)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pilih Mode -->
+          <div class="space-y-2.5">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pilih Mode Sesi</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button 
+                @click="tempMode = 'practice'"
+                :class="[tempMode === 'practice' ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <i class="fa-solid fa-graduation-cap text-lg text-emerald-600 mb-1"></i>
+                <span class="font-bold text-sm">Mode Latihan</span>
+                <span class="text-[10px] leading-tight text-slate-500">Mendapatkan pembahasan & kunci koreksi secara instan.</span>
+              </button>
+              <button 
+                @click="tempMode = 'exam'"
+                :class="[tempMode === 'exam' ? 'border-navy-800 bg-navy-50/50 text-navy-900 ring-2 ring-navy-800' : 'border-slate-200 text-slate-600']"
+                class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1">
+                <i class="fa-solid fa-stopwatch text-lg text-red-500 mb-1"></i>
+                <span class="font-bold text-sm">Mode Ujian</span>
+                <span class="text-[10px] leading-tight text-slate-500">Waktu berjalan 60 menit. Hasil dievaluasi total di akhir.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex gap-3">
+            <button @click="showQuizModal = false" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition">
+              Batal
+            </button>
+            <button @click="confirmQuizStart" class="flex-1 bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow transition">
+              Mulai Sesi
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>&copy; 2026 StrategicMarkPrep. Pembelajaran Interaktif Mandiri Buku Materi Pokok Pemasaran Strategik (EKMA4475).</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  const { createApp, ref, computed, onMounted, watch } = Vue;
+
+  // Database Soal Versi 1 (50 Soal)
+  const v1Questions = [
+    {
+      q: "Strategi korporasi berkaitan dengan ....",
+      options: [
+        "strategi bersaing efektif untuk mengalahkan pesaing",
+        "penentuan cakupan dan tujuan bisnis, sasaran-sasarannya, dan inisiatif-inisiatif serta sumber-sumber daya yang diperlukan untuk mencapai sasaran-sasaran",
+        "penentuan pasar sasaran dan posisi pasar",
+        "pengendalian aktivitas bisnis dari hari ke hari"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Strategi korporasi adalah penentuan cakupan dan tujuan bisnis, sasaran-sasaran, dan inisiatif-inisiatif serta sumber-sumber daya yang diperlukan untuk mencapai sasaran-sasaran tersebut."
+    },
+    {
+      q: "SBU (Strategic Business Unit) memiliki karakteristik sebagai berikut, yaitu ....",
+      options: [
+        "merupakan bisnis tunggal (single business) atau kumpulan bisnis-bisnis yang berkaitan yang dapat memiliki rencana bisnis tersendiri",
+        "harus selalu memiliki pemimpin yang sama dengan korporasi induk",
+        "tidak diperbolehkan memiliki pesaing sendiri",
+        "manajemennya tidak bertanggung jawab terhadap kinerja keuntungan"
+      ],
+      ans: 0,
+      exp: "Penjelasan: SBU merupakan bisnis tunggal atau kumpulan bisnis-bisnis berkaitan yang memiliki rencana bisnis sendiri, memiliki pesaing sendiri, dan memiliki manajemen yang bertanggung jawab terhadap perencanaan strategik serta kinerja keuntungan."
+    },
+    {
+      q: "Dalam model BCG, posisi \"cash cow\" dimiliki oleh SBU yang memiliki karakteristik ....",
+      options: [
+        "pertumbuhan industri tinggi, pangsa pasar relatifnya rendah",
+        "pertumbuhan industri rendah, pangsa pasar relatif tinggi",
+        "pertumbuhan industri tinggi, pangsa pasar relatif tinggi",
+        "pertumbuhan industri rendah, pangsa pasar relatif rendah"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Posisi cash cow adalah kondisi di mana pertumbuhan industri rendah namun pangsa pasar relatif tinggi."
+    },
+    {
+      q: "Tujuan utama dari strategi WO (Weakness-Opportunity) dalam matriks TOWS adalah ....",
+      options: [
+        "meminimalkan kelemahan dan ancaman",
+        "memaksimalkan kekuatan dan pada saat yang sama memaksimalkan pemanfaatan kesempatan",
+        "meminimalkan kelemahan dan pada saat yang sama memaksimalkan pemanfaatan kesempatan",
+        "memaksimalkan kekuatan dan meminimalkan ancaman"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Strategi WO dimaksudkan untuk meminimalkan kelemahan dan pada saat yang sama memaksimalkan pemanfaatan kesempatan."
+    },
+    {
+      q: "White (2004) menyatakan bahwa strategi merupakan penyederhanaan aturan, di mana aturan tersebut merupakan cara berpikir ....",
+      options: [
+        "linear",
+        "jika-maka",
+        "acak",
+        "absolut"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Strategi merupakan penyederhanaan aturan dan aturan tersebut merupakan cara berpikir 'jika-maka'."
+    },
+    {
+      q: "Tahap terpenting dalam perumusan strategi pemasaran adalah analisis situasi lingkungan eksternal maupun internal karena ....",
+      options: [
+        "kualitas semua keputusan dan perencanaan tergantung pada seberapa baik analisis itu dilakukan sebagai landasan",
+        "analisis situasi menentukan besarnya pajak yang harus dibayar perusahaan",
+        "analisis situasi merupakan satu-satunya cara untuk menentukan harga produk",
+        "tahap ini tidak membutuhkan biaya besar"
+      ],
+      ans: 0,
+      exp: "Penjelasan: Analisis situasi lingkungan eksternal maupun internal adalah landasan yang menentukan kokoh-tidaknya \"bangunan\" strategi yang dirumuskan."
+    },
+    {
+      q: "Aset pemasaran umumnya bersifat tidak nyata (intangibles), contohnya adalah ....",
+      options: [
+        "tanah dan bangunan pabrik",
+        "kas dan aset lancar lainnya",
+        "nama dan reputasi merek, serta loyalitas konsumen",
+        "mesin-mesin produksi dan peralatan kantor"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Aset pemasaran umumnya intangibles, seperti hubungan dengan pelanggan, nama dan reputasi merek, loyalitas konsumen, dan posisi merek."
+    },
+    {
+      q: "(KASUS PERHITUNGAN POTENSI PASAR) Berdasarkan rumus Potensi Penjualan (PD = n × q × p), jika jumlah pembeli (n) adalah 200 orang, rata-rata kuantitas pembelian (q) adalah 4 unit per tahun, dan harga rata-rata per unit (p) adalah Rp100.000, berapakah potensi penjualan tahunannya?",
+      options: [
+        "Rp20.000.000",
+        "Rp40.000.000",
+        "Rp80.000.000",
+        "Rp100.000.000"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Perhitungannya adalah 200 × 4 × 100.000 = Rp80.000.000."
+    },
+    {
+      q: "Budaya organisasi memberikan karyawan hal-hal berikut, kecuali ....",
+      options: [
+        "rasa arah (sense of direction)",
+        "rasa bagaimana berperilaku (sense of how to behave)",
+        "rasa melakukan apa yang seharusnya dilakukan (what they ought to be doing)",
+        "kebebasan mutlak untuk mengabaikan prosedur standar"
+      ],
+      ans: 3,
+      exp: "Penjelasan: Budaya organisasi memberi karyawan rasa arah, rasa bagaimana berperilaku, dan rasa melakukan apa yang seharusnya dilakukan."
+    },
+    {
+      q: "Metode sistematis untuk memperoleh informasi tentang konsumen adalah model 5W, yang terdiri dari ....",
+      options: [
+        "Who, What, Where, When, Why",
+        "Who, Whom, Whose, Which, What",
+        "What, Which, While, Where, Who",
+        "Work, Wealth, Win, Want, Why"
+      ],
+      ans: 0,
+      exp: "Penjelasan: Model 5W untuk menganalisis konsumen mencakup pertanyaan Siapa (Who), Apa (What), Di mana (Where), Kapan (When), dan Mengapa (Why)."
+    },
+    {
+      q: "Segmentasi pasar adalah proses ....",
+      options: [
+        "membujuk konsumen agar membeli produk secara massal",
+        "mengelompokkan pasar ke dalam segmen yang berbeda-beda berdasarkan respons yang sama terhadap aktivitas pemasaran",
+        "menghitung jumlah keuntungan maksimal yang bisa diperoleh",
+        "menentukan jumlah karyawan di bagian pemasaran"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Segmentasi pasar adalah proses mengelompokkan pasar ke dalam segmen yang berbeda-beda; segmen pasar adalah sekelompok pembeli yang memberikan respons yang sama terhadap aktivitas pemasaran tertentu."
+    },
+    {
+      q: "Syarat segmentasi agar dapat digarap (actionable) adalah ....",
+      options: [
+        "ukuran dan daya beli segmen dapat diukur",
+        "segmen harus berukuran sangat besar sehingga tidak terbatas",
+        "program yang efektif dapat didesain untuk menarik dan melayani segmen tersebut",
+        "segmen tidak boleh memiliki pesaing sama sekali"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Actionable berarti program yang efektif dapat didesain untuk menarik dan melayani segmen."
+    },
+    {
+      q: "Strategi di mana perusahaan memusatkan diri pada hanya satu segmen saja karena sumber daya terbatas disebut ....",
+      options: [
+        "Undifferentiated marketing strategy",
+        "Differentiated marketing strategy",
+        "Concentrated marketing strategy",
+        "Mass marketing strategy"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Concentrated marketing strategy menarik kalau sumber daya perusahaan terbatas, sehingga perusahaan memusatkan diri pada satu segmen saja."
+    },
+    {
+      q: "Brand position didefinisikan sebagai ....",
+      options: [
+        "letak fisik merek di dalam gudang penyimpanan",
+        "citra produk yang jelas, berbeda, dan unggul secara relatif dibanding pesaing di benak konsumen",
+        "urutan merek berdasarkan abjad dalam daftar inventaris",
+        "daftar harga merek dari yang termurah hingga termahal"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Brand position adalah citra produk yang jelas, berbeda, dan unggul secara relatif dibanding pesaing, di benak konsumen."
+    },
+    {
+      q: "Dalam dimensi kualitas layanan, \"Reliability\" berkaitan dengan ....",
+      options: [
+        "penampilan fisik fasilitas dan peralatan perusahaan",
+        "kemampuan memberikan layanan yang dijanjikan dengan segera, akurat, dan memuaskan",
+        "kesediaan para staf untuk membantu pelanggan dengan cepat",
+        "pengetahuan dan kesopanan karyawan serta kemampuan mereka menumbuhkan kepercayaan"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Reliability adalah kemampuan memberikan layanan yang dijanjikan dengan segera, akurat, dan memuaskan."
+    },
+    {
+      q: "Kesenjangan (GAP) ke-5 dalam kualitas layanan terjadi apabila terdapat perbedaan antara ....",
+      options: [
+        "harapan pelanggan dan persepsi manajemen",
+        "spesifikasi kualitas layanan dan penyampaian layanan",
+        "layanan yang diharapkan (expected service) dan layanan yang dirasakan (perceived service) oleh konsumen",
+        "komunikasi eksternal dan kenyataan layanan yang diberikan"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Gap 5 adalah perbedaan antara layanan yang diharapkan dan layanan yang dirasakan oleh konsumen."
+    },
+    {
+      q: "Produk individu dipahami sebagai ....",
+      options: [
+        "produk yang hanya boleh dimiliki oleh satu orang saja",
+        "varian atau item produk yang tidak bisa dibagi lagi (item terakhir yang tidak memiliki varian lagi)",
+        "produk yang tidak dibuat tanpa bantuan mesin",
+        "produk yang tidak memiliki label harga"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Produk individu adalah varian atau item produk yang tidak bisa dibagi lagi."
+    },
+    {
+      q: "Strategi pemberian merek lama pada kategori produk yang baru disebut ....",
+      options: [
+        "Line extension",
+        "Brand extension (perluasan merek)",
+        "Multi-branding",
+        "New brands"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Strategi perluasan merek (brand extension) adalah penggunaan merek lama untuk kategori produk baru."
+    },
+    {
+      q: "Daur hidup produk (PLC) secara umum terdiri dari empat tahap, yaitu ....",
+      options: [
+        "lahir, tumbuh, berkembang, mati",
+        "perkenalan, pertumbuhan, kedewasaan, dan penurunan",
+        "rencana, produksi, distribusi, konsumsi",
+        "riset, uji coba, peluncuran, eliminasi"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Daur hidup produk terdiri dari empat tahap, yaitu tahap perkenalan, tahap pertumbuhan, tahap kedewasaan, dan tahap penurunan."
+    },
+    {
+      q: "Layanan memiliki sifat \"Inseparability\", yang artinya ....",
+      options: [
+        "layanan tidak dapat dilihat atau dirasakan sebelum dibeli",
+        "layanan diproduksi dan dikonsumsi pada saat bersamaan",
+        "kualitas layanan bervariasi tergantung siapa yang memberikannya",
+        "layanan tidak dapat disimpan untuk dijual kembali di masa mendatang"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Inseparability menyatakan bahwa layanan diproduksi dan dikonsumsi bersamaan."
+    },
+    {
+      q: "Konsep \"Just Noticeable Difference\" (JND) menyatakan bahwa ....",
+      options: [
+        "konsumen selalu menyadari setiap perubahan kecil pada produk",
+        "ada suatu level yang menjadi batas antara disadari atau tidaknya perubahan suatu stimulus",
+        "kualitas produk tidak berpengaruh pada keputusan pembelian",
+        "harga adalah satu-satunya stimulus yang diperhatikan konsumen"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Konsep JND menyatakan perubahan stimulus yang disadari dan tidak disadari; ada suatu level yang menjadi batas antara disadari-tidaknya perubahan suatu stimulus."
+    },
+    {
+      q: "(KASUS PERHITUNGAN ELASTISITAS HARGA) Jika harga tiket naik dari Rp200.000 menjadi Rp250.000 (naik 25%) dan mengakibatkan penurunan jumlah penumpang dari 1.000 menjadi 500 orang (turun 50%), berapakah nilai elastisitasnya?",
+      options: [
+        "0,5",
+        "1,0",
+        "2,0",
+        "5,0"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Elastisitas (ϵ) = |% Perubahan Permintaan / % Perubahan Harga|. Jadi, | -50% / 25% | = 2. Karena nilainya > 1, maka disebut elastis."
+    },
+    {
+      q: "(KASUS PERHITUNGAN TITIK IMPAS - BEP) Biaya tetap total adalah Rp50.000. Harga jual produk adalah Rp2.300 dan biaya variabel rata-rata adalah Rp850. Berapakah jumlah produk yang harus terjual agar mencapai titik impas?",
+      options: [
+        "25 unit",
+        "35 unit",
+        "50 unit",
+        "100 unit"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Titik impas = Biaya tetap total / (Harga - biaya variabel rata-rata). Jadi, 50.000 / (2.300 - 850) = 50.000 / 1.450 = 34,48 (dibulatkan menjadi 35 unit)."
+    },
+    {
+      q: "(KASUS PERHITUNGAN HARGA MARK-UP) Biaya per unit sebuah produk adalah Rp1.850. Jika perusahaan menginginkan marjin keuntungan sebesar 20% dari harga jual, berapakah harga jual produk tersebut?",
+      options: [
+        "Rp2.100,5",
+        "Rp2.312,5",
+        "Rp2.500,0",
+        "Rp3.000,0"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Harga = Biaya per unit / (1 - marjin yang diinginkan). Jadi, 1.850 / (1 - 0,2) = 1.850 / 0,8 = Rp2.312,5."
+    },
+    {
+      q: "Diskriminasi harga didefinisikan sebagai ....",
+      options: [
+        "praktik menaikkan harga secara serentak oleh seluruh produsen",
+        "praktik membeda-bedakan harga produk yang sama di mana perbedaan harga tidak mencerminkan perbedaan biaya",
+        "pemberian diskon besar-besaran pada saat hari raya",
+        "penetapan harga yang mengikuti harga pesaing terdekat"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Diskriminasi harga terjadi saat perusahaan menjual produk dengan dua atau lebih tingkat harga di mana perbedaan harga tidak mencerminkan perbedaan biaya."
+    },
+    {
+      q: "Strategi menetapkan harga murah untuk produk utamanya dan harga tinggi untuk produk pelengkapnya disebut sebagai ....",
+      options: [
+        "Optional feature pricing",
+        "Captive product pricing",
+        "Two-part pricing",
+        "Byproduct pricing"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Captive product pricing adalah strategi menetapkan harga murah untuk produk utamanya dan harga tinggi untuk produk pelengkapnya."
+    },
+    {
+      q: "Seasonal Discount diberikan dengan tujuan utama untuk ....",
+      options: [
+        "menghancurkan stok barang yang sudah kadaluarsa",
+        "agar kapasitas produksi/layanan tidak menganggur pada masa sepi (off-season)",
+        "memberikan penghargaan kepada pelanggan yang paling loyal",
+        "menaikkan harga produk secara perlahan-lahan"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Tujuan dari diskon musiman (seasonal discount) adalah agar kapasitas tidak menganggur pada masa sepi."
+    },
+    {
+      q: "Salah satu fungsi perantara adalah \"bulk-breaking\", yaitu ....",
+      options: [
+        "mencairkan kebekuan hubungan antara produsen dan konsumen",
+        "membeli produk dalam satuan (lot size) besar lalu menjualnya dalam satuan lebih kecil",
+        "menghancurkan produk yang cacat produksi agar tidak beredar di pasar",
+        "mengumpulkan modal dari berbagai investor untuk membiayai distribusi"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Bulk-breaking adalah fungsi perantara membeli produk dalam satuan (lot size) besar lalu menjualnya dalam satuan lebih kecil."
+    },
+    {
+      q: "Dalam \"push strategy\" (strategi mendorong), penciptaan permintaan dilakukan melalui ....",
+      options: [
+        "promosi yang ditujukan langsung ke konsumen akhir",
+        "promosi yang ditujukan langsung ke perantara agar mereka menerima dan mempromosikan produk",
+        "pemberian sampel gratis kepada masyarakat luas",
+        "penghentian iklan di media massa untuk menghemat biaya"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Dalam push strategy, perusahaan mengarahkan kegiatan pemasaran pada perantara agar menerima produk, kemudian mempromosikannya kepada konsumen akhir."
+    },
+    {
+      q: "Sistem pemasaran di mana integrasi pengelolaan produksi dan distribusi dilakukan oleh perusahaan-perusahaan berbeda berdasarkan kontrak disebut ....",
+      options: [
+        "Corporate system",
+        "Contractual system",
+        "Administered system",
+        "Conventional system"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Contractual system melibatkan perusahaan-perusahaan berbeda yang terintegrasi berdasarkan kontrak."
+    },
+    {
+      q: "Layanan \"Lot Size\" dalam analisis kebutuhan pelanggan saluran distribusi merujuk pada ....",
+      options: [
+        "jumlah unit yang diperbolehkan dibeli oleh pelanggan dalam satu peristiwa pembelian",
+        "jarak tempuh pelanggan menuju toko terdekat",
+        "variasi warna produk yang tersedia di rak pajangan",
+        "waktu tunggu pelanggan hingga produk sampai ke tangan"
+      ],
+      ans: 0,
+      exp: "Penjelasan: Lot size adalah jumlah unit yang diperbolehkan dibeli oleh pelanggan dalam satu peristiwa pembelian."
+    },
+    {
+      q: "Promosi didefinisikan sebagai segala bentuk komunikasi yang digunakan untuk ....",
+      options: [
+        "menginformasikan, membujuk, dan mengingatkan pasar sasaran",
+        "memaksa konsumen untuk membeli produk secara terus-menerus",
+        "menyembunyikan kekurangan produk dari pandangan publik",
+        "menghitung besarnya biaya variabel produksi"
+      ],
+      ans: 0,
+      exp: "Penjelasan: Promosi adalah komunikasi yang digunakan untuk menginformasikan (to inform), membujuk (to persuade), dan mengingatkan (to remind) pasar sasaran."
+    },
+    {
+      q: "Proses menjabarkan pesan ke dalam simbol-simbol berupa kata-kata, gambar, atau warna disebut ....",
+      options: [
+        "Decoding",
+        "Encoding",
+        "Feedback",
+        "Noise"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pengodean (encoding) adalah proses menjabarkan pesan ke dalam simbol-simbol berupa kata-kata, lambang, gambar, warna, maupun kombinasinya."
+    },
+    {
+      q: "Daya tarik emosional negatif dalam pesan promosi berkaitan dengan perasaan ....",
+      options: [
+        "bangga, gembira, dan suka",
+        "takut, bersalah, cemas, dan malu",
+        "tenang, damai, dan bijaksana",
+        "acuh tak acuh dan bosan"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Daya tarik emosional negatif berkaitan dengan perasaan takut, bersalah, cemas, gelisah, dan malu."
+    },
+    {
+      q: "Dalam model \"Hierarchy-of-Effect\", respons audiens yang berada pada area kognitif (cognitive area) adalah ....",
+      options: [
+        "Liking dan Preference",
+        "Conviction dan Purchase",
+        "Awareness dan Knowledge",
+        "Attention dan Action"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Area kognitif dalam model Hierarchy-of-Effect mencakup Awareness (kesadaran) dan Knowledge (pengetahuan)."
+    },
+    {
+      q: "Penciptaan permintaan melalui iklan yang gencar ditujukan langsung kepada konsumen agar mereka mencari produk ke toko disebut ....",
+      options: [
+        "Push strategy",
+        "Pull strategy (strategi menarik)",
+        "Corporate strategy",
+        "Niche strategy"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pull strategy mengarahkan kegiatan pemasaran pada konsumen akhir agar mereka mencari produk ke perantara, sehingga perantara memesan ke produsen."
+    },
+    {
+      q: "Strategi di mana penantang pasar menyerang pemimpin pasar dengan teknologi dan desain produk yang jauh lebih maju disebut ....",
+      options: [
+        "Serangan frontal",
+        "Serangan sisi (flanking attack)",
+        "Serangan loncat katak (leapfrog strategy)",
+        "Serangan gerilya"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Serangan loncat katak (leapfrog) dilakukan dengan membuat teknologi dan desain produk yang superior untuk melampaui pemimpin pasar."
+    },
+    {
+      q: "Salah satu keuntungan menjadi perusahaan yang masuk belakangan (late entry) adalah ....",
+      options: [
+        "menjadi penentu standar awal industri",
+        "memiliki hak eksklusif atas sumber daya langka terlebih dahulu",
+        "kemampuan mengambil keuntungan dari kesalahan positioning dan pemasaran pionir",
+        "mendapatkan pangsa pasar terbesar secara otomatis tanpa promosi"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Menjadi late entry memberi keuntungan berupa kemampuan mengambil keuntungan dari kesalahan positioning dan pemasaran pionir, serta menggunakan teknologi terbaru."
+    },
+    {
+      q: "Pada pasar yang sedang menurun, strategi \"Harvesting\" (memanen) bertujuan untuk ....",
+      options: [
+        "melakukan investasi besar untuk merebut seluruh pasar yang tersisa",
+        "memaksimalkan arus kas jangka pendek dengan mengurangi biaya-biaya",
+        "menutup perusahaan sesegera mungkin tanpa mempertimbangkan sisa stok",
+        "menambah jumlah karyawan untuk meningkatkan layanan purna jual"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Sasaran utama harvesting adalah maksimalkan arus-uang (cash-flow) jangka pendek serta mempertahankan atau tingkatkan marjin."
+    },
+    {
+      q: "Pemasaran global dengan pendekatan \"Globalizing\" berarti ....",
+      options: [
+        "menyesuaikan setiap komponen pemasaran untuk setiap negara secara unik",
+        "menjadikan seluruh dunia sebagai satu pasar dengan program pemasaran yang sama (segmen universal)",
+        "hanya menjual produk di pasar domestik saja",
+        "menggunakan bahasa daerah setempat untuk iklan internasional"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pendekatan globalizing menjadikan seluruh dunia sebagai satu pasar, sehingga program pemasaran sama di belahan bumi manapun dengan menyasar segmen universal."
+    },
+    {
+      q: "Struktur organisasi didefinisikan sebagai ....",
+      options: [
+        "jumlah total uang yang diinvestasikan pemilik perusahaan",
+        "konfigurasi vertikal dan horizontal departemen, otoritas, dan pekerjaan dalam perusahaan",
+        "daftar nama seluruh pelanggan tetap perusahaan",
+        "denah lokasi kantor cabang di seluruh dunia"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Struktur organisasi adalah konfigurasi vertikal dan horizontal departemen, otoritas, dan pekerjaan dalam perusahaan."
+    },
+    {
+      q: "Struktur organisasi yang menempatkan spesialis dari berbagai departemen fungsional untuk bekerja pada proyek tertentu yang dipimpin manajer proyek disebut ....",
+      options: [
+        "Struktur fungsional",
+        "Struktur divisional",
+        "Struktur matriks",
+        "Struktur sederhana"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Struktur matriks adalah struktur organisasi yang menempatkan spesialis-spesialis dari berbagai departemen dalam satu tim untuk satu atau lebih proyek."
+    },
+    {
+      q: "Desain organisasi yang mendelegasikan tanggung jawab terhadap kinerja produk serta koordinasi fungsi bisnis untuk menyukseskan produk tertentu disebut ....",
+      options: [
+        "Desain berpusat pada pasar",
+        "Desain fungsional",
+        "Desain berpusat pada produk",
+        "Desain geografis"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Desain berpusat pada produk mendelegasikan tanggung jawab terhadap kinerja produk serta koordinasi jelas atas berbagai fungsi bisnis untuk menyukseskan produk."
+    },
+    {
+      q: "Kelemahan utama dari pendekatan implementasi \"Command\" (perintah) adalah ....",
+      options: [
+        "biaya koordinasi yang terlalu rendah",
+        "sering menimbulkan masalah motivasi karyawan karena mereka merasa kurang berkepentingan dengan strategi (ada jurang pemisah)",
+        "proses pengambilan keputusan yang terlalu demokratis dan lama",
+        "memberikan beban wewenang yang terlalu besar kepada karyawan tingkat bawah"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pendekatan perintah sering menimbulkan masalah motivasi karyawan karena ada jurang pemisah antara pembuat strategi (petinggi) dan pengimplementasi (karyawan)."
+    },
+    {
+      q: "Faktor implementasi yang menjadi perekat antar individu dan departemen dalam perusahaan adalah ....",
+      options: [
+        "jumlah anggaran yang tidak terbatas",
+        "tujuan yang diyakini bersama (shared goals and value)",
+        "banyaknya peraturan tertulis yang kaku",
+        "penggunaan teknologi mesin terbaru"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Yang menjadi perekat antar individu dan departemen adalah tujuan bersama (shared goals and value); tanpa itu mereka akan bergerak pada tujuan yang berbeda."
+    },
+    {
+      q: "Audit pemasaran didefinisikan sebagai pemeriksaan yang ....",
+      options: [
+        "dilakukan secara rahasia oleh kompetitor",
+        "komprehensif, sistematis, independen, dan periodik terhadap lingkungan, sasaran, strategi, dan aktivitas pemasaran",
+        "hanya fokus pada penghitungan jumlah uang di kasir saat penutupan toko",
+        "dilakukan satu kali saja selama perusahaan berdiri"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Audit pemasaran adalah pemeriksaan yang komprehensif, sistematis, independen, dan periodik terhadap lingkungan, sasaran, strategi, dan aktivitas pemasaran perusahaan."
+    },
+    {
+      q: "Mekanisme pengendalian informal didasarkan pada hal-hal berikut, kecuali ....",
+      options: [
+        "sasaran dan perilaku individu",
+        "norma-norma grup",
+        "harapan-harapan kelompok",
+        "instruksi tertulis dalam manual prosedur yang sangat ketat"
+      ],
+      ans: 3,
+      exp: "Penjelasan: Kontrol informal adalah mekanisme tidak tertulis dan berbasis di dalam diri karyawan, sedangkan instruksi tertulis dalam manual adalah bagian dari kontrol formal/formalisasi."
+    },
+    {
+      q: "Mintzberg (1987) menyatakan bahwa strategi merupakan sebuah ....",
+      options: [
+        "rencana yang tidak boleh diubah",
+        "cara berpikir kolektif",
+        "daftar tugas harian karyawan",
+        "kumpulan rumus matematika murni"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Mintzberg (1987) menyatakan bahwa strategi merupakan sebuah cara berpikir kolektif."
+    },
+    {
+      q: "Dalam \"product variety marketing\", alasan segmentasi tidak dilakukan karena ....",
+      options: [
+        "pasar sangat kecil dan tidak menguntungkan",
+        "konsumen memiliki kecenderungan tidak terpaku pada satu tetapi pada berbagai item (mencari variasi)",
+        "perusahaan tidak memiliki modal untuk riset pasar",
+        "hanya ada satu merek yang mendominasi seluruh dunia"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Dalam perilaku mencari variasi, konsumen membeli varian merek secara bergantian, sehingga segmentasi per merek tidak perlu dilakukan."
+    },
+    {
+      q: "Dari seluruh komponen marketing mix, satu-satunya sumber penerimaan bagi perusahaan adalah ....",
+      options: [
+        "Produk",
+        "Harga",
+        "Distribusi",
+        "Promosi"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Bagi perusahaan, dari seluruh komponen marketing mix, harga merupakan satu-satunya sumber penerimaan."
+    }
+  ];
+
+  // Database Soal Versi 2 (50 Soal)
+  const v2Questions = [
+    {
+      q: "Keputusan dan tindakan yang menentukan kinerja jangka panjang sebuah organisasi didefinisikan sebagai ....",
+      options: [
+        "Taktik operasional",
+        "Strategi",
+        "Anggaran tahunan",
+        "Visi organisasi"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Strategi didefinisikan oleh Robbins dan Coulter (2015) sebagai keputusan dan tindakan yang menentukan kinerja jangka panjang sebuah organisasi."
+    },
+    {
+      q: "Strategi korporasi yang digunakan bila sebuah organisasi ingin bertumbuh dengan cara menambah jumlah produk yang ditawarkan atau memperluas pasar yang dilayaninya disebut ....",
+      options: [
+        "Strategi stabilitas",
+        "Strategi pembaharuan",
+        "Strategi bertumbuh (growth strategy)",
+        "Strategi fungsional"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Strategi bertumbuh digunakan bila organisasi ingin bertumbuh melalui penambahan produk atau perluasan pasar."
+    },
+    {
+      q: "Variasi strategi diversifikasi di mana korporasi membuat produk baru yang secara teknologi berkaitan dengan produk yang sudah ada atau secara pemasaran bersinergi dengan pemasaran saat ini adalah ....",
+      options: [
+        "Horizontal strategy",
+        "Conglomerate strategy",
+        "Concentric diversification",
+        "Integrative growth"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Concentric diversification terjadi apabila korporasi memasuki industri baru dengan produk yang secara teknologi atau pemasaran berkaitan dengan produk saat ini."
+    },
+    {
+      q: "Tujuan utama dari strategi ST (Strengths-Threats) dalam matriks TOWS adalah ....",
+      options: [
+        "Memaksimalkan kekuatan sekaligus meminimalkan ancaman",
+        "Meminimalkan kelemahan dan ancaman",
+        "Memanfaatkan kesempatan untuk menutupi kelemahan",
+        "Menciptakan kerjasama dengan pesaing"
+      ],
+      ans: 0,
+      exp: "Penjelasan: Strategi ST didasarkan pada kekuatan yang dapat dipakai untuk menghadapi ancaman, tujuannya memaksimalkan kekuatan sekaligus meminimalkan ancaman."
+    },
+    {
+      q: "Perusahaan yang sama sekali tidak memiliki gambaran tentang perubahan lingkungan, apalagi memberikan respons yang tepat pada perubahan itu disebut ....",
+      options: [
+        "Prospectors",
+        "Analyzers",
+        "Reactors",
+        "Defenders"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Reactors adalah gambaran perusahaan yang gagal beradaptasi karena tidak memiliki gambaran tentang perubahan lingkungan."
+    },
+    {
+      q: "Kesenjangan negatif antara “penjualan total masa depan tanpa upaya pertumbuhan” dan “penjualan masa depan yang diinginkan” menunjukkan bahwa korporasi memerlukan ....",
+      options: [
+        "Divestasi segera",
+        "Pertumbuhan untuk mengatasi kesenjangan",
+        "Pengurangan biaya variabel",
+        "Perubahan misi dasar"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Kesenjangan negatif tersebut memicu kebutuhan korporasi akan pertumbuhan untuk mencapainya."
+    },
+    {
+      q: "Pernyataan filosofi korporasi dalam visi korporasi bertujuan untuk menunjukkan ....",
+      options: [
+        "Jumlah laba yang diinginkan pemegang saham",
+        "Kebijakan dan budaya perusahaan",
+        "Daftar seluruh aset fisik perusahaan",
+        "Struktur organisasi detil"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Artikulasi filosofi korporasi menunjukkan kebijakan dan budaya perusahaan, seperti contoh filosofi Sosro Group."
+    },
+    {
+      q: "Pemasaran mikro mengharuskan perusahaan menyesuaikan produk dengan kebutuhan dan keinginan pasar yang lebih sempit berdasarkan ....",
+      options: [
+        "Keinginan manajer produksi saja",
+        "Demografi, geografi, dan perilaku",
+        "Harga bahan baku internasional",
+        "Standar operasional prosedur internal"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pemasaran mikro perlu menyesuaikan produk dengan pasar yang lebih sempit baik dari segi demografi, geografi, dan perilaku."
+    },
+    {
+      q: "(KASUS PERHITUNGAN POTENSI PASAR) Diketahui jumlah pembeli potensial (n) adalah 5.000 orang, rata-rata kuantitas pembelian (q) adalah 5 unit per tahun, dan harga rata-rata (p) adalah Rp20.000. Berapakah potensi penjualan (PD) dalam rupiah?",
+      options: [
+        "Rp100.000.000",
+        "Rp250.000.000",
+        "Rp500.000.000",
+        "Rp1.000.000.000"
+      ],
+      ans: 2,
+      exp: "Penjelasan: PD = n × q × p. Jadi, 5.000 × 5 × 20.000 = Rp500.000.000."
+    },
+    {
+      q: "Aset operasional organisasi yang bersifat tidak nyata (intangibles) mencakup ....",
+      options: [
+        "Pabrik dan mesin-mesin",
+        "Tanah dan fasilitas fisik",
+        "Sistem dan prosedur",
+        "Kas dan aset lancar"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Aset operasional mencakup pabrik/mesin (tangibles) serta sistem dan prosedur (intangibles)."
+    },
+    {
+      q: "Analisis situasi eksternal melalui model 5W yang menanyakan \"Siapa penyandang dana dalam pembelian produk kita?\" adalah bagian dari pertanyaan ....",
+      options: [
+        "What (Apa)",
+        "Where (Di mana)",
+        "Who (Siapa)",
+        "Why (Mengapa)"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Pertanyaan tentang penyandang dana termasuk dalam kategori \"Siapa (Who) Konsumen Saat ini?\"."
+    },
+    {
+      q: "Situasi di mana terdapat banyak sumber diferensiasi namun ukuran potensi keunggulan bersaing dari setiap diferensiasi rendah (seperti restoran) disebut ....",
+      options: [
+        "Stalemated industry",
+        "Fragmented industry",
+        "Specialized industry",
+        "Volume industry"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Fragmented industry memiliki banyak sumber diferensiasi tetapi potensi keunggulan bersaingnya rendah karena mudah ditiru."
+    },
+    {
+      q: "Syarat diferensiasi \"Preemptive\" berarti bahwa ....",
+      options: [
+        "Perbedaan itu bernilai bagi konsumen",
+        "Pembeli dapat membayar harga dengan adanya perbedaan itu",
+        "Perbedaan itu sulit ditiru oleh pesaing",
+        "Perbedaan itu dapat dikomunikasikan secara luas"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Preemptive berarti point of differences tersebut sulit ditiru oleh pesaing."
+    },
+    {
+      q: "Jebakan positioning di mana konsumen melihat produk sebagai produk biasa yang tidak memiliki kelebihan apa-apa disebut ....",
+      options: [
+        "Overpositioning",
+        "Confused positioning",
+        "Underpositioning",
+        "Doubtful positioning"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Underpositioning terjadi bila konsumen tidak terkesan dan menganggap produk biasa tanpa kelebihan."
+    },
+    {
+      q: "Dalam dimensi kualitas layanan, kesediaan para staf untuk membantu pelanggan dan memberikan layanan dengan segera disebut ....",
+      options: [
+        "Reliability",
+        "Responsiveness",
+        "Assurance",
+        "Empathy"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Responsiveness (ketanggapan) adalah kesediaan membantu pelanggan dan memberikan layanan dengan segera."
+    },
+    {
+      q: "Layanan memiliki sifat \"Variability\" yang berarti ....",
+      options: [
+        "Layanan tidak dapat dilihat sebelum dibeli",
+        "Kualitas layanan bervariasi tergantung siapa yang memberikannya, kapan, di mana, dan bagaimana",
+        "Layanan diproduksi dan dikonsumsi bersamaan",
+        "Layanan tidak dapat disimpan untuk dijual kembali"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Variability menyatakan bahwa kualitas layanan tidak tetap dan bergantung pada pemberi serta situasi pemberiannya."
+    },
+    {
+      q: "Totalitas semua perbedaan yang memengaruhi penampilan dan fungsi operasi produk dari sudut pandang kebutuhan pelanggan disebut ....",
+      options: [
+        "Fitur",
+        "Desain",
+        "Gaya",
+        "Reliabilitas"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Desain adalah totalitas semua diferensiasi yang memengaruhi penampilan dan fungsi produk."
+    },
+    {
+      q: "Strategi merek di mana perusahaan menggunakan merek baru untuk kategori produk yang baru disebut ....",
+      options: [
+        "Perluasan lini",
+        "Perluasan merek",
+        "Merek baru (New brands)",
+        "Multimerek"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Strategi merek baru adalah memberikan merek baru untuk kategori produk baru."
+    },
+    {
+      q: "Dalam manajemen lini produk, tindakan menambahkan varian-varian lebih sederhana pada lini produk yang sudah ada disebut ....",
+      options: [
+        "Upward stretching",
+        "Downward stretching",
+        "Product-line filling",
+        "Product cannibalization"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Downward stretching adalah memperpanjang ke hilir dengan menambahkan varian lebih sederhana."
+    },
+    {
+      q: "(KASUS PERHITUNGAN ELASTISITAS HARGA) Jika harga tiket turun dari Rp500.000 menjadi Rp400.000 (turun 20%) dan tiket terjual naik dari 5.000 menjadi 5.500 (naik 10%), berapakah nilai elastisitasnya?",
+      options: [
+        "0,2",
+        "0,5",
+        "1,0",
+        "2,0"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Elastisitas = |10% / -20%| = 0,5 (Inelastis)."
+    },
+    {
+      q: "(KASUS PERHITUNGAN TITIK IMPAS - BEP) Biaya tetap total adalah Rp100.000. Harga jual per unit Rp5.000 dan biaya variabel rata-rata Rp3.000. Berapa unit yang harus terjual untuk mencapai titik impas?",
+      options: [
+        "20 unit",
+        "50 unit",
+        "100 unit",
+        "200 unit"
+      ],
+      ans: 1,
+      exp: "Penjelasan: BEP = 100.000 / (5.000 - 3.000) = 100.000 / 2.000 = 50 unit."
+    },
+    {
+      q: "(KASUS PERHITUNGAN HARGA MARK-UP) Biaya per unit produk adalah Rp4.000. Jika marjin keuntungan yang diinginkan adalah 20% dari harga jual, berapakah harga jualnya?",
+      options: [
+        "Rp4.800",
+        "Rp5.000",
+        "Rp5.500",
+        "Rp6.000"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Harga = 4.000 / (1 - 0,2) = 4.000 / 0,8 = Rp5.000."
+    },
+    {
+      q: "Strategi menetapkan harga tinggi pada awal peluncurun untuk menyaring lapisan demi lapisan pasar yang bersedia membayar mahal disebut ....",
+      options: [
+        "Penetration pricing",
+        "Market-skimming pricing",
+        "Value pricing",
+        "Odd pricing"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Market-skimming pricing menetapkan harga tinggi untuk menyerap surplus dari segmen yang tidak sensitif harga."
+    },
+    {
+      q: "Penetapan harga yang didasarkan pada target pengembalian investasi yang diinginkan disebut ....",
+      options: [
+        "Mark-up pricing",
+        "Target return pricing",
+        "Perceived quality pricing",
+        "Going-rate pricing"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Target return pricing mendasarkan harga pada target ROI dari investasi yang ditanamkan."
+    },
+    {
+      q: "Fungsi perantara \"Logistics\" berkaitan dengan ....",
+      options: [
+        "Pengumpulan dana untuk biaya distribusi",
+        "Penentuan harga akhir produk",
+        "Penentuan lokasi gudang, persediaan, dan armada pengangkutan",
+        "Penyelesaian sengketa antara produsen dan konsumen"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Saluran logistik mencakup penentuan gudang, persediaan, dan armada pengangkutan."
+    },
+    {
+      q: "Dalam analisis kebutuhan pelanggan, \"Lot Size\" merujuk pada ....",
+      options: [
+        "Variasi produk yang disediakan toko",
+        "Jarak tempuh pelanggan ke tempat pembelian",
+        "Jumlah unit yang diperbolehkan dibeli oleh pelanggan dalam satu peristiwa pembelian",
+        "Waktu tunggu untuk mendapatkan barang"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Lot size adalah jumlah unit yang diperbolehkan dibeli pelanggan dalam satu transaksi."
+    },
+    {
+      q: "Sistem pemasaran di mana produsen memiliki atau mengontrol seluruh tahapan produksi dan distribusi dalam satu korporasi disebut ....",
+      options: [
+        "Administered VMS",
+        "Contractual VMS",
+        "Corporate VMS",
+        "Horizontal marketing system"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Corporate system mengintegrasikan tahapan produksi dan distribusi di bawah kepemilikan tunggal."
+    },
+    {
+      q: "Strategi distribusi di mana produsen hanya menempatkan produk pada satu, dua, atau tiga tempat saja dalam satu area tertentu disebut ....",
+      options: [
+        "Distribusi intensif",
+        "Distribusi selektif",
+        "Distribusi eksklusif",
+        "Distribusi ganda"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Distribusi eksklusif membatasi jumlah perantara secara ketat untuk menjaga citra eksklusif."
+    },
+    {
+      q: "Proses pengiriman pesan di mana komunikator merumuskan idenya ke dalam simbol-simbol pemikiran disebut ....",
+      options: [
+        "Decoding",
+        "Encoding (Pengodean)",
+        "Response",
+        "Feedback"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pengodean (encoding) adalah proses menjabarkan pesan ke dalam simbol-simbol."
+    },
+    {
+      q: "Iklan yang diarahkan untuk meyakinkan konsumen bahwa keputusan mereka untuk membeli adalah benar disebut ....",
+      options: [
+        "Iklan informatif",
+        "Iklan persuasif",
+        "Reinforcement advertising (iklan menguatkan)",
+        "Comparative advertising"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Reinforcement advertising meyakinkan pembeli bahwa pilihan mereka sudah benar."
+    },
+    {
+      q: "Daya tarik pesan yang berkaitan dengan perasaan bangga, gembira, suka, dan aman disebut daya tarik ....",
+      options: [
+        "Rasional",
+        "Emosional negatif",
+        "Emosional positif",
+        "Moral"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Emosi positif menciptakan rasa bangga, gembira, suka, dan aman."
+    },
+    {
+      q: "Dalam model Hierarchy-of-Effect, tahap di mana konsumen memiliki perasaan suka terhadap produk disebut ....",
+      options: [
+        "Awareness",
+        "Knowledge",
+        "Liking",
+        "Conviction"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Liking adalah tahap respons audiens berupa perasaan suka terhadap produk."
+    },
+    {
+      q: "Strategi promosi yang mengarahkan kegiatan pemasaran pada konsumen akhir agar mereka mencari produk ke perantara disebut ....",
+      options: [
+        "Push strategy",
+        "Pull strategy (strategi menarik)",
+        "Niche strategy",
+        "Skimming strategy"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pull strategy menciptakan permintaan dengan membuat konsumen mencari produk ke toko."
+    },
+    {
+      q: "Produk yang benar-benar baru bagi konsumen dan perusahaan, yang membutuhkan pendidikan pasar, disebut ....",
+      options: [
+        "Me-too products",
+        "New-to-the-world products",
+        "Repositioned products",
+        "Cost-reduced products"
+      ],
+      ans: 1,
+      exp: "Penjelasan: New-to-the-world products adalah kategori produk yang baru bagi konsumen dan perusahaan."
+    },
+    {
+      q: "Fenomena \"Double Jeopardy\" pada merek yang lemah berarti ....",
+      options: [
+        "Merek tersebut memiliki harga dua kali lebih mahal",
+        "Pangsa pasarnya kecil dan efektivitas program pemasarannya juga rendah",
+        "Pesaing menyerang dengan dua strategi sekaligus",
+        "Konsumen membeli produk tersebut dua kali lebih banyak"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Double jeopardy berarti merek lemah menderita dua kali: pangsa pasar kecil dan respons pasar terhadap programnya rendah."
+    },
+    {
+      q: "Strategi penantang pasar yang menyerang pemimpin pasar pada segmen yang terabaikan atau belum terpenuhi disebut ....",
+      options: [
+        "Serangan frontal",
+        "Serangan sisi (flanking attack)",
+        "Serangan mengepung",
+        "Serangan gerilya"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Serangan sisi diarahkan pada segmen pasar yang terabaikan merek-merek yang ada."
+    },
+    {
+      q: "Pada pasar yang menurun, strategi memaksimalkan arus kas jangka pendek dengan mengurangi biaya dukungan pemasaran disebut ....",
+      options: [
+        "Maintenance strategy",
+        "Harvesting strategy (memanen)",
+        "Profitable survivor strategy",
+        "Niche strategy"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Harvesting bertujuan memaksimalkan arus kas jangka pendek dengan menghemat biaya."
+    },
+    {
+      q: "Dalam ekonomi baru, proses penghilangan perantara karena produsen dapat berhubungan langsung dengan konsumen melalui internet disebut ....",
+      options: [
+        "Sindikasi",
+        "Personalisasi",
+        "Disintermediasi",
+        "Digitalisasi"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Disintermediasi adalah proses penghilangan perantara berkat teknologi internet."
+    },
+    {
+      q: "Konfigurasi vertikal dan horizontal departemen, otoritas, dan pekerjaan dalam perusahaan disebut ....",
+      options: [
+        "Rantai komando",
+        "Struktur organisasi",
+        "Spesialisasi pekerjaan",
+        "Formalisasi"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Struktur organisasi adalah konfigurasi vertikal dan horizontal unit-unit dalam perusahaan."
+    },
+    {
+      q: "Struktur organisasi yang ditandai oleh departementalisasi rendah, luas pengendalian yang lebar, dan otoritas terpusat disebut ....",
+      options: [
+        "Struktur fungsional",
+        "Struktur divisional",
+        "Struktur sederhana",
+        "Struktur matriks"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Struktur sederhana memiliki hierarki minimal, kendali lebar, dan sentralisasi tinggi."
+    },
+    {
+      q: "Pendekatan implementasi di mana strategi pemasaran digodok melalui diskusi antara petinggi dan manajer menengah/bawah disebut ....",
+      options: [
+        "Pendekatan perintah (command)",
+        "Pendekatan perubahan organisasi",
+        "Pendekatan konsensus",
+        "Pendekatan budaya"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Pendekatan konsensus melibatkan diskusi lintas level untuk merumuskan strategi."
+    },
+    {
+      q: "Mekanisme pengendalian yang didasarkan pada sasaran individu, norma grup, dan harapan kelompok disebut ....",
+      options: [
+        "Pengendalian formal",
+        "Pengendalian proses",
+        "Pengendalian informal",
+        "Audit pemasaran"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Kontrol informal berbasis pada mekanisme tidak tertulis di dalam diri karyawan dan grup."
+    },
+    {
+      q: "Nilai yang dimiliki bersama sebagai perekat antar individu dan departemen dalam implementasi strategi disebut ....",
+      options: [
+        "Shared value (shared goals)",
+        "Profit margin",
+        "Key performance indicator",
+        "Formalisasi"
+      ],
+      ans: 0,
+      exp: "Penjelasan: Shared goals and value menjadi perekat agar individu dan departemen bergerak pada tujuan yang sama."
+    },
+    {
+      q: "Audit pemasaran harus dilakukan secara sistematis, yang berarti ....",
+      options: [
+        "Dilakukan secara rahasia",
+        "Mengikuti langkah-langkah diagnosis yang teratur",
+        "Dilakukan hanya pada bagian keuangan",
+        "Dilakukan satu kali saja"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Sistematis berarti audit mengikuti langkah-langkah diagnosis yang teratur mencakup lingkungan dan aktivitas."
+    },
+    {
+      q: "Dalam perilaku mencari variasi (variety seeking behavior), segmentasi tidak perlu dilakukan karena ....",
+      options: [
+        "Konsumen membeli satu merek secara loyal",
+        "Konsumen cenderung mencoba berbagai item atau berganti-ganti rasa",
+        "Pasar sangat homogen dalam segala aspek",
+        "Tidak ada pesaing di pasar tersebut"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Pada perilaku mencari variasi, konsumen membeli varian berbeda secara bergantian sehingga segmentasi spesifik kurang relevan."
+    },
+    {
+      q: "Konsep \"Just Noticeable Difference\" (JND) dalam kualitas produk dipengaruhi oleh ....",
+      options: [
+        "Harga produk pesaing",
+        "Intensitas stimulus yang pertama (kualitas awal)",
+        "Kecepatan pengiriman barang",
+        "Jumlah karyawan di bagian produksi"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Berdasarkan hukum Weber, disadari/tidaknya perubahan tergantung pada intensitas stimulus pertama."
+    },
+    {
+      q: "Strategi harga yang memberikan potongan kepada pembeli yang membayar tagihan lebih awal disebut ....",
+      options: [
+        "Quantity discount",
+        "Functional discount",
+        "Cash discount",
+        "Seasonal discount"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Cash discount adalah potongan harga bagi pembeli yang membayar tagihan tepat waktu atau lebih awal."
+    },
+    {
+      q: "Salah satu kriteria segmen pasar yang efektif adalah \"Substantial\", yang artinya ....",
+      options: [
+        "Segmen dapat diukur daya belinya",
+        "Segmen berukuran cukup besar dan menguntungkan jika digarap",
+        "Segmen dapat dijangkau oleh saluran distribusi",
+        "Segmen memberikan respons yang berbeda dari segmen lain"
+      ],
+      ans: 1,
+      exp: "Penjelasan: Substantial berarti segmen harus cukup besar dan menguntungkan untuk dilayani."
+    },
+    {
+      q: "Pemberian wewenang kepada karyawan tingkat bawah untuk mengambil keputusan (desentralisasi) sangat tepat untuk ....",
+      options: [
+        "Lingkungan yang stabil dan tidak berubah",
+        "Perusahaan yang sangat kecil dengan satu lokasi",
+        "Perusahaan yang tersebar secara geografis dan lingkungan dinamis",
+        "Tugas-tugas yang sangat rutin dan sederhana"
+      ],
+      ans: 2,
+      exp: "Penjelasan: Desentralisasi memberi peluang karyawan bawah mengambil keputusan, tepat untuk organisasi yang tersebar dan dinamis."
+    },
+    {
+      q: "Strategi pemasaran yang memperlakukan pasar sebagai sesuatu yang homogen dengan hanya satu jenis produk disebut ....",
+      options: [
+        "Pemasaran massal (mass marketing)",
+        "Pemasaran variasi produk",
+        "Pemasaran bersasaran",
+        "Niche marketing"
+      ],
+      ans: 0,
+      exp: "Penjelasan: Pemasaran massal memperlakukan pasar sebagai sesuatu yang homogen dengan satu bauran pemasaran saja."
+    }
+  ];
+
+  // Database Rangkuman (Modul 1-9)
+  const summaryDatabase = [
+    {
+      id: "modul1",
+      title: "Modul 1",
+      subtitle: "Ruang Lingkup Pemasaran Strategik",
+      topics: [
+        { 
+          title: "Tingkatan Strategi", 
+          desc: "Dalam organisasi berorientasi pasar skala besar, terdapat tiga jenis tingkatan strategi yang saling berkaitan erat: (1) <b>Strategi Korporasi</b> (fokus pada cakupan bisnis dan alokasi sumber daya), (2) <b>Strategi Bisnis/SBU</b> (strategi bersaing efektif di pasar industri spesifik), dan (3) <b>Strategi Fungsional</b> (pendukung aktivitas fungsional harian seperti keuangan dan SDM)." 
+        },
+        { 
+          title: "Komponen & Matriks BCG", 
+          desc: "Analisis Unit Bisnis Strategik (SBU) umumnya dievaluasi menggunakan portofolio <b>Matriks BCG</b> berdasarkan tingkat pertumbuhan industri (vertikal) dan pangsa pasar relatif (horizontal), menghasilkan 4 kuadran: <i>Star</i>, <i>Cash Cow</i> (pertumbuhan rendah, pangsa pasar tinggi), <i>Question Mark</i>, dan <i>Dog</i>." 
+        },
+        { 
+          title: "Strategi Pertumbuhan", 
+          desc: "Korporasi dapat menutupi kesenjangan pertumbuhan melalui tiga arah utama: (1) <i>Pertumbuhan Intensif</i> (penetrasi pasar, pengembangan produk, pengembangan pasar), (2) <i>Pertumbuhan Integratif</i> (integrasi ke hulu/hilir), atau (3) <i>Diversifikasi Konsentris</i> (membuat produk baru yang secara teknologi atau pemasaran berkaitan)." 
+        }
+      ]
+    },
+    {
+      id: "modul2",
+      title: "Modul 2",
+      subtitle: "Analisis Situasi",
+      topics: [
+        { 
+          title: "Analisis Situasi Internal", 
+          desc: "Melibatkan evaluasi mendalam terhadap kinerja pemasaran saat ini (marketing metrics), review ketersediaan aset organisasi baik yang tampak (tangible) maupun tidak tampak (intangible), budaya korporasi, serta review struktur organisasi yang sedang berjalan." 
+        },
+        { 
+          title: "Analisis Situasi Eksternal", 
+          desc: "Terdiri atas analisis <b>Lingkungan Pelanggan</b> menggunakan <b>Model 5W</b> (<i>Who, What, Where, When, Why</i>), analisis <b>Lingkungan Persaingan</b> untuk mendefinisikan rintangan industri, serta analisis <b>Lingkungan Makro</b> (PEST: Politik/Hukum, Ekonomi, Sosial-Budaya, Teknologi)." 
+        },
+        { 
+          title: "SWOT & Kompetensi Inti", 
+          desc: "Langkah akhir analisis situasi adalah sintesis <b>SWOT</b> (Kekuatan, Kelemahan, Kesempatan, Ancaman). Perusahaan harus berfokus membangun <b>Kompetensi Inti</b>, yaitu keahlian unik yang dikuasai paling baik dibanding pesaing dan sangat sulit untuk ditiru (preemptive)." 
+        }
+      ]
+    },
+    {
+      id: "modul3",
+      title: "Modul 3",
+      subtitle: "Segmentasi, Targeting, dan Positioning (STP)",
+      topics: [
+        { 
+          title: "Evolusi Pemasaran & Segmentasi", 
+          desc: "Perkembangan pemasaran berawal dari pemasaran massal, beralih ke pemasaran variasi produk, hingga <b>pemasaran bersasaran</b>. Segmentasi adalah mengelompokkan pasar heterogen ke segmen-segmen homogen yang merespons sama terhadap program pemasaran. Syarat efektivitasnya mencakup: <i>Diferensiasi, Dapat diukur, Dapat dijangkau, Substantial,</i> dan <i>Actionable</i>." 
+        },
+        { 
+          title: "Targeting & Brand Positioning", 
+          desc: "Strategi targeting mencakup opsi: <i>Undifferentiated</i> (satu bauran untuk semua), <i>Differentiated</i> (bauran berbeda tiap segmen), atau <i>Concentrated</i> (fokus pada satu ceruk pasar). <b>Brand Positioning</b> adalah citra produk yang jelas, unik, dan unggul secara relatif dibanding pesaing di benak konsumen." 
+        },
+        { 
+          title: "Relationship Marketing (RM)", 
+          desc: "Strategi jangka panjang untuk menciptakan loyalitas melalui jaminan komitmen dan kepercayaan pelanggan. RM dibangun lewat beberapa tingkatan ikatan: ikatan finansial (diskon), ikatan sosial (komunikasi interpersonal), dan ikatan struktural (integrasi sistem)." 
+        }
+      ]
+    },
+    {
+      id: "modul4",
+      title: "Modul 4",
+      subtitle: "Strategi Produk",
+      topics: [
+        { 
+          title: "Produk Sebagai Nilai & Pengelolaannya", 
+          desc: "Produk dikelola pada tiga tingkatan: (1) <i>Produk Individu</i> (atribut, merek, kemasan, label, layanan pendukung), (2) <i>Lini Produk</i> (kumpulan produk terkait erat fungsi), dan (3) <i>Bauran Produk</i> (seluruh lini produk yang ditawarkan perusahaan)." 
+        },
+        { 
+          title: "Daur Hidup Produk (PLC)", 
+          desc: "PLC melacak perjalanan penjualan produk melalui empat tahap: <b>Perkenalan</b> (perlu promosi edukatif gencar), <b>Pertumbuhan</b> (perluasan pasar), <b>Kedewasaan</b> (persaingan ketat, defensif), dan <b>Penurunan</b> (strategi harvesting/memanen atau eliminasi produk)." 
+        },
+        { 
+          title: "Karakteristik Layanan & Kualitas", 
+          desc: "Layanan memiliki 4 sifat pembeda utama: <i>Intangibility</i>, <i>Inseparability</i> (diproduksi & dikonsumsi bersamaan), <i>Variability</i> (kualitas tidak tetap), dan <i>Perishability</i> (tidak dapat disimpan). Kualitas diukur lewat 5 dimensi ServQual: <b>Reliability, Responsiveness, Assurance, Empathy,</b> dan <b>Tangibles</b>." 
+        }
+      ]
+    },
+    {
+      id: "modul5",
+      title: "Modul 5",
+      subtitle: "Strategi Harga",
+      topics: [
+        { 
+          title: "Proses Penetapan Harga", 
+          desc: "Meliputi tahapan sistematis: analisis situasi internal-eksternal (elastisitas permintaan), penetapan sasaran harga (profit, pangsa pasar, ROI), analisis potensi titik impas (break-even point), penentuan harga awal, serta pengelolaan harga akhir." 
+        },
+        { 
+          title: "Strategi Penyesuaian Harga", 
+          desc: "Perusahaan menyesuaikan harga dasar melalui potongan (tunai/<i>cash discount</i>, kuantitas, fungsional, musiman/<i>seasonal discount</i>), diskriminasi harga (perbedaan segmen/waktu tanpa kaitan biaya), serta harga bauran produk (seperti <i>captive product pricing</i>)." 
+        }
+      ]
+    },
+    {
+      id: "modul6",
+      title: "Modul 6",
+      subtitle: "Strategi Distribusi",
+      topics: [
+        { 
+          title: "Peran Perantara & Analisis Saluran", 
+          desc: "Perantara berfungsi mengatasi kesenjangan jumlah/variasi barang. Fungsi utamanya mencakup bulk-breaking, promosi, negosiasi, dan logistik. Desain saluran harus mengevaluasi kebutuhan pelanggan: <b>Lot Size</b> (jumlah unit pembelian maksimum), waktu tunggu, kenyamanan, dan variasi." 
+        },
+        { 
+          title: "Sistem Pemasaran Vertikal (VMS)", 
+          desc: "Sistem untuk mengintegrasikan tahapan produksi dan distribusi secara kolektif. VMS dibagi menjadi tiga: (1) <i>Corporate VMS</i> (kepemilikan tunggal), (2) <i>Contractual VMS</i> (ikatan perjanjian/waralaba), dan (3) <i>Administered VMS</i> (didorong oleh dominasi kekuatan salah satu anggota)." 
+        }
+      ]
+    },
+    {
+      id: "modul7",
+      title: "Modul 7",
+      subtitle: "Strategi Promosi",
+      topics: [
+        { 
+          title: "Proses Komunikasi Pemasaran", 
+          desc: "Melibatkan proses <b>Encoding</b> (menjabarkan pesan ke dalam simbol-simbol kata/gambar oleh komunikator), transmisi media, dan proses <b>Decoding</b> (penerjemahan makna oleh konsumen) dengan meminimalkan gangguan (<i>noises</i>)." 
+        },
+        { 
+          title: "Model Hierarchy-of-Effect", 
+          desc: "Tahapan perubahan respons konsumen akibat promosi: area <b>Kognitif</b> (<i>Awareness</i>/kesadaran dan <i>Knowledge</i>), area <b>Afektif</b> (<i>Liking</i>/suka, <i>Preference</i>, dan <i>Conviction</i>), serta area <b>Konatif/Perilaku</b> (<i>Purchase</i>/pembelian)." 
+        },
+        { 
+          title: "Strategi Dorong vs Tarik (Push vs Pull)", 
+          desc: "<b>Push Strategy:</b> Produsen mengarahkan promosi ke perantara agar mereka memajang & menjual produk.<br><b>Pull Strategy:</b> Produsen mengiklankan produk secara masif ke konsumen akhir agar mereka mencari produk ke toko, memaksa retail memesan ke produsen." 
+        }
+      ]
+    },
+    {
+      id: "modul8",
+      title: "Modul 8",
+      subtitle: "Strategi Pemasaran Situasional & Ekonomi Baru",
+      topics: [
+        { 
+          title: "Pasar Baru & Strategi Masuk", 
+          desc: "Perusahaan pionir (<i>first entry</i>) di pasar baru memiliki keunggulan menentukan standar awal industri, namun pengikut (<i>late entry</i>) mendapat keuntungan untuk belajar dari kesalahan taktis pionir. Alternatif masuk pasar global: ekspor, lisensi, waralaba, joint venture, atau investasi langsung." 
+        },
+        { 
+          title: "Pasar Menurun & Strategi Memanen", 
+          desc: "Di pasar yang sedang mengalami penurunan, salah satu pilihan strategi utama adalah <b>Harvesting (Memanen)</b>, yaitu meminimalkan biaya dukungan operasional/pemasaran demi memaksimalkan perolehan arus kas (cash-flow) bersih jangka pendek." 
+        },
+        { 
+          title: "Ekonomi Baru (Disintermediasi)", 
+          desc: "Dampak pesat teknologi internet memicu fenomena <b>Disintermediasi</b>, yaitu proses pemangkasan atau penghilangan peran agen perantara tradisional karena produsen dapat terhubung dan bertransaksi langsung dengan konsumen akhir secara online." 
+        }
+      ]
+    },
+    {
+      id: "modul9",
+      title: "Modul 9",
+      subtitle: "Organisasi, Implementasi, dan Pengendalian",
+      topics: [
+        { 
+          title: "Struktur Organisasi Pemasaran", 
+          desc: "Mengonfigurasi departemen secara vertikal/horizontal berdasarkan pembagian otoritas. Desain organisasi pemasaran dapat berfokus pada fungsi, wilayah geografis, segmen pasar, atau berfokus pada produk (mendelegasikan tanggung jawab atas produk tertentu)." 
+        },
+        { 
+          title: "Faktor Keberhasilan Implementasi", 
+          desc: "Berdasarkan kerangka McKinsey, implementasi strategi yang sukses ditunjang oleh 7 faktor, di mana <b>Shared Goals and Value</b> (tujuan/nilai yang diyakini bersama) bertindak sebagai perekat utama antar-individu agar bergerak ke arah yang sama." 
+        },
+        { 
+          title: "Mekanisme Pengendalian & Audit", 
+          desc: "Mencakup pengendalian formal (input, proses, output) dan pengendalian informal (norma kelompok/sosial). Evaluasi total dijalankan lewat <b>Audit Pemasaran</b> yang harus bersifat komprehensif, independen, periodik, serta dilakukan secara sistematis (teratur)." 
+        }
+      ]
+    }
+  ];
+
+  const app = createApp({
+    setup() {
+      // Views and States
+      const currentView = ref('dashboard');
+      const activeVersion = ref(1);
+      const activeModule = ref('modul1');
+      const showQuizModal = ref(false);
+      
+      // Temporary Modal State values
+      const tempVersion = ref(1);
+      const tempMode = ref('practice');
+
+      // Quiz runtime variables
+      const quizMode = ref('practice'); // 'practice' or 'exam'
+      const activeIndex = ref(0);
+      const questions = ref(v1Questions);
+      const timerSeconds = ref(3600); // 60 minutes
+      let timerInterval = null;
+
+      // Search & Filters state
+      const searchTerm = ref('');
+      const modules = ref(summaryDatabase);
+
+      // Persisted user data (Local Storage) - UPDATE NAMESPACE FOR STRATEGIC MARKETING
+      const userAnswers = ref({
+        1: Array(50).fill(null),
+        2: Array(50).fill(null)
+      });
+      const flaggedQuestions = ref({
+        1: [],
+        2: []
+      });
+      const stats = ref({
+        v1: { answered: 0, bestScore: 0, correctAnswers: 0 },
+        v2: { answered: 0, bestScore: 0, correctAnswers: 0 }
+      });
+
+      // Target belajar default khusus Pemasaran Strategik
+      const studyGoals = ref([
+        { title: 'Selesaikan Latihan Soal Versi 1 (Modul 1 s.d 5)', completed: false },
+        { title: 'Selesaikan Latihan Soal Versi 2 (Modul 5 s.d 9)', completed: false },
+        { title: 'Pelajari matriks BCG dan klasifikasi TOWS Modul 1', completed: false },
+        { title: 'Pahami 5 dimensi kualitas layanan ServQual Modul 4', completed: false }
+      ]);
+
+      // Read from Local Storage on load
+      onMounted(() => {
+        const savedAnswers = localStorage.getItem('strat_mark_prep_answers');
+        const savedFlags = localStorage.getItem('strat_mark_prep_flags');
+        const savedStats = localStorage.getItem('strat_mark_prep_stats');
+        const savedGoals = localStorage.getItem('strat_mark_prep_goals');
+
+        if (savedAnswers) userAnswers.value = JSON.parse(savedAnswers);
+        if (savedFlags) flaggedQuestions.value = JSON.parse(savedFlags);
+        if (savedStats) stats.value = JSON.parse(savedStats);
+        if (savedGoals) studyGoals.value = JSON.parse(savedGoals);
+      });
+
+      // Watch states to sync with local storage
+      watch(userAnswers, (newVal) => {
+        localStorage.setItem('strat_mark_prep_answers', JSON.stringify(newVal));
+      }, { deep: true });
+
+      watch(flaggedQuestions, (newVal) => {
+        localStorage.setItem('strat_mark_prep_flags', JSON.stringify(newVal));
+      }, { deep: true });
+
+      watch(stats, (newVal) => {
+        localStorage.setItem('strat_mark_prep_stats', JSON.stringify(newVal));
+      }, { deep: true });
+
+      watch(studyGoals, (newVal) => {
+        localStorage.setItem('strat_mark_prep_goals', JSON.stringify(newVal));
+      }, { deep: true });
+
+      // Computed properties for Dashboard Metrics
+      const totalAnsweredQuestions = computed(() => {
+        const v1Count = userAnswers.value[1].filter(x => x !== null).length;
+        const v2Count = userAnswers.value[2].filter(x => x !== null).length;
+        return v1Count + v2Count;
+      });
+
+      const totalFlaggedQuestions = computed(() => {
+        return flaggedQuestions.value[1].length + flaggedQuestions.value[2].length;
+      });
+
+      const overallAccuracy = computed(() => {
+        const answered = totalAnsweredQuestions.value;
+        if (answered === 0) return 0;
+        
+        let correctCount = 0;
+        // Evaluate Version 1
+        userAnswers.value[1].forEach((ans, idx) => {
+          if (ans !== null && ans === v1Questions[idx].ans) correctCount++;
+        });
+        // Evaluate Version 2
+        userAnswers.value[2].forEach((ans, idx) => {
+          if (ans !== null && ans === v2Questions[idx].ans) correctCount++;
+        });
+
+        return Math.round((correctCount / answered) * 100);
+      });
+
+      const readinessScore = computed(() => {
+        const accuracy = overallAccuracy.value;
+        const coverage = (totalAnsweredQuestions.value / 100) * 100;
+        return Math.round((accuracy * 0.7) + (coverage * 0.3));
+      });
+
+      // Filtered modules for search box highlight
+      const filteredModules = computed(() => {
+        if (!searchTerm.value) return modules.value;
+        const term = searchTerm.value.toLowerCase();
+        
+        return modules.value.map(mod => {
+          const matchedTopics = mod.topics.filter(topic => 
+            topic.title.toLowerCase().includes(term) || 
+            topic.desc.toLowerCase().includes(term)
+          );
+          if (matchedTopics.length > 0) {
+            return { ...mod, topics: matchedTopics };
+          }
+          return null;
+        }).filter(Boolean);
+      });
+
+      // Active Question computed getter
+      const currentQuestion = computed(() => {
+        return questions.value[activeIndex.value];
+      });
+
+      const answeredCount = computed(() => {
+        return userAnswers.value[activeVersion.value].filter(ans => ans !== null).length;
+      });
+
+      const correctCountRecap = computed(() => {
+        let correct = 0;
+        questions.value.forEach((q, idx) => {
+          if (userAnswers.value[activeVersion.value][idx] === q.ans) correct++;
+        });
+        return correct;
+      });
+
+      // Actions / Functions
+      function changeView(view) {
+        currentView.value = view;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openQuizSelectionModal() {
+        tempVersion.value = activeVersion.value;
+        showQuizModal.value = true;
+      }
+
+      function startQuizDirect(version) {
+        activeVersion.value = version;
+        questions.value = version === 1 ? v1Questions : v2Questions;
+        tempVersion.value = version;
+        tempMode.value = 'practice';
+        confirmQuizStart();
+      }
+
+      function confirmQuizStart() {
+        activeVersion.value = tempVersion.value;
+        quizMode.value = tempMode.value;
+        questions.value = activeVersion.value === 1 ? v1Questions : v2Questions;
+        
+        // Reset state for active session
+        activeIndex.value = 0;
+        showQuizModal.value = false;
+        currentView.value = 'quiz';
+
+        if (quizMode.value === 'exam') {
+          startExamTimer();
+        } else {
+          stopExamTimer();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function startExamTimer() {
+        stopExamTimer();
+        timerSeconds.value = 3600; // 60 mins
+        timerInterval = setInterval(() => {
+          if (timerSeconds.value > 0) {
+            timerSeconds.value--;
+          } else {
+            submitQuiz(); // Auto submit on timeout
+          }
+        }, 1000);
+      }
+
+      function stopExamTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function selectOption(index) {
+        userAnswers.value[activeVersion.value][activeIndex.value] = index;
+        
+        // Save statistics instantly
+        updateStats();
+
+        // Auto transition to next question in practice mode after slight delay
+        if (quizMode.value === 'practice' && index === currentQuestion.value.ans) {
+          setTimeout(() => {
+            if (activeIndex.value < 49) {
+              activeIndex.value++;
+            }
+          }, 1200);
+        }
+      }
+
+      function updateStats() {
+        const answered = userAnswers.value[activeVersion.value].filter(x => x !== null).length;
+        const verKey = activeVersion.value === 1 ? 'v1' : 'v2';
+        
+        stats.value[verKey].answered = answered;
+        
+        let correct = 0;
+        const activeQs = activeVersion.value === 1 ? v1Questions : v2Questions;
+        activeQs.forEach((q, idx) => {
+          if (userAnswers.value[activeVersion.value][idx] === q.ans) correct++;
+        });
+
+        stats.value[verKey].correctAnswers = correct;
+      }
+
+      function isCurrentQuestionAnswered() {
+        return userAnswers.value[activeVersion.value][activeIndex.value] !== null;
+      }
+
+      function getOptionButtonClass(idx) {
+        const isSelected = userAnswers.value[activeVersion.value][activeIndex.value] === idx;
+        const isAnswered = isCurrentQuestionAnswered();
+        const isCorrect = currentQuestion.value.ans === idx;
+
+        if (quizMode.value === 'practice' && isAnswered) {
+          if (isCorrect) return 'bg-emerald-50 border-emerald-500 text-emerald-900';
+          if (isSelected && !isCorrect) return 'bg-red-50 border-red-400 text-red-900';
+          return 'bg-white border-slate-200 text-slate-400 opacity-60';
+        }
+
+        if (isSelected) {
+          return 'border-navy-800 bg-navy-50 text-navy-950 font-bold shadow-sm';
+        }
+
+        return 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300';
+      }
+
+      function getOptionBulletClass(idx) {
+        const isSelected = userAnswers.value[activeVersion.value][activeIndex.value] === idx;
+        const isAnswered = isCurrentQuestionAnswered();
+        const isCorrect = currentQuestion.value.ans === idx;
+
+        if (quizMode.value === 'practice' && isAnswered) {
+          if (isCorrect) return 'bg-emerald-600 text-white';
+          if (isSelected && !isCorrect) return 'bg-red-600 text-white';
+          return 'bg-slate-100 text-slate-400';
+        }
+
+        if (isSelected) {
+          return 'bg-navy-800 text-white';
+        }
+
+        return 'bg-slate-100 text-slate-600';
+      }
+
+      function getOptionText(idx) {
+        return currentQuestion.value.options[idx];
+      }
+
+      function nextQuestion() {
+        if (activeIndex.value < 49) {
+          activeIndex.value++;
+        }
+      }
+
+      function prevQuestion() {
+        if (activeIndex.value > 0) {
+          activeIndex.value--;
+        }
+      }
+
+      function jumpToQuestion(index) {
+        activeIndex.value = index;
+      }
+
+      function toggleFlag(index) {
+        const list = flaggedQuestions.value[activeVersion.value];
+        if (list.includes(index)) {
+          flaggedQuestions.value[activeVersion.value] = list.filter(item => item !== index);
+        } else {
+          list.push(index);
+        }
+      }
+
+      // Updated to match deep navy & gold theme colors
+      function getQuestionPaletteClass(idx) {
+        const isCurrent = activeIndex.value === idx;
+        const isAnswered = userAnswers.value[activeVersion.value][idx] !== null;
+        const isFlagged = flaggedQuestions.value[activeVersion.value].includes(idx);
+
+        if (isCurrent) {
+          return 'bg-navy-800 text-white border-navy-900 font-bold scale-105 shadow-md';
+        }
+        if (isFlagged) {
+          return 'bg-yellow-50 text-yellow-900 border-yellow-300';
+        }
+        if (isAnswered) {
+          return 'bg-blue-50 text-blue-900 border-blue-200';
+        }
+        return 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100';
+      }
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+      }
+
+      function submitQuiz() {
+        stopExamTimer();
+        
+        // Simpan nilai pencapaian tertinggi
+        const verKey = activeVersion.value === 1 ? 'v1' : 'v2';
+        const finalCorrect = correctCountRecap.value;
+        if (finalCorrect > stats.value[verKey].bestScore) {
+          stats.value[verKey].bestScore = finalCorrect;
+        }
+
+        currentView.value = 'score';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function restartQuiz() {
+        userAnswers.value[activeVersion.value] = Array(50).fill(null);
+        flaggedQuestions.value[activeVersion.value] = [];
+        updateStats();
+
+        activeIndex.value = 0;
+        currentView.value = 'quiz';
+
+        if (quizMode.value === 'exam') {
+          startExamTimer();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function exitQuiz() {
+        stopExamTimer();
+        currentView.value = 'dashboard';
+      }
+
+      function resetProgress() {
+        const confirmAction = window.confirm('Apakah Anda yakin ingin menghapus seluruh progres belajar Pemasaran Strategik Anda?');
+        if (confirmAction) {
+          userAnswers.value = { 1: Array(50).fill(null), 2: Array(50).fill(null) };
+          flaggedQuestions.value = { 1: [], 2: [] };
+          stats.value = {
+            v1: { answered: 0, bestScore: 0, correctAnswers: 0 },
+            v2: { answered: 0, bestScore: 0, correctAnswers: 0 }
+          };
+          studyGoals.value.forEach(goal => goal.completed = false);
+          
+          localStorage.removeItem('strat_mark_prep_answers');
+          localStorage.removeItem('strat_mark_prep_flags');
+          localStorage.removeItem('strat_mark_prep_stats');
+          localStorage.removeItem('strat_mark_prep_goals');
+          
+          currentView.value = 'dashboard';
+        }
+      }
+
+      function highlightText(text) {
+        if (!searchTerm.value) return text;
+        const regex = new RegExp(`(${searchTerm.value})`, 'gi');
+        return text.replace(regex, '<mark class="bg-yellow-200 text-slate-900 font-semibold px-0.5">$1</mark>');
+      }
+
+      return {
+        currentView,
+        activeVersion,
+        activeModule,
+        showQuizModal,
+        tempVersion,
+        tempMode,
+        quizMode,
+        activeIndex,
+        questions,
+        timerSeconds,
+        searchTerm,
+        modules,
+        userAnswers,
+        flaggedQuestions,
+        stats,
+        studyGoals,
+        totalAnsweredQuestions,
+        totalFlaggedQuestions,
+        overallAccuracy,
+        readinessScore,
+        filteredModules,
+        currentQuestion,
+        answeredCount,
+        correctCountRecap,
+        changeView,
+        openQuizSelectionModal,
+        startQuizDirect,
+        confirmQuizStart,
+        selectOption,
+        isCurrentQuestionAnswered,
+        getOptionButtonClass,
+        getOptionBulletClass,
+        getOptionText,
+        nextQuestion,
+        prevQuestion,
+        jumpToQuestion,
+        toggleFlag,
+        getQuestionPaletteClass,
+        formatTime,
+        submitQuiz,
+        restartQuiz,
+        exitQuiz,
+        resetProgress,
+        highlightText
+      };
+    }
+  });
+
+  app.mount('#app');
+</script>
+</body>
+</html>
